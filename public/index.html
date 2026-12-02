@@ -97,21 +97,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 8px 20px;
+      gap: 10px;
+      padding: 8px 16px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
       background: var(--ink);
       color: #ffffff;
@@ -125,13 +125,13 @@
     .brand-text {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
     }
 
     .brand-text h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       letter-spacing: -0.025em;
       white-space: nowrap;
@@ -166,13 +166,13 @@
       border: none;
       background: transparent;
       color: var(--ink-2);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 7px 13px;
+      padding: 6px 11px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background-color 0.12s ease, color 0.12s ease;
       white-space: nowrap;
     }
@@ -205,8 +205,68 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .header-actions .btn {
+      padding: 7px 10px;
+      font-size: 12.5px;
+      gap: 5px;
+    }
+
+    #header-live-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    #header-live-clock:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    #header-live-clock .clock-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    #header-live-clock .clock-ampm {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    #header-live-clock .clock-time {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    #header-live-clock .clock-sec {
+      color: var(--accent);
+    }
+
+    @media (max-width: 1240px) {
+      .header-actions .kbd {
+        display: none;
+      }
     }
 
     /* ================= Buttons ================= */
@@ -1997,6 +2057,13 @@
         padding: 10px 12px;
       }
 
+      #header-live-clock {
+        width: 100%;
+        justify-content: center;
+        order: 2;
+        padding: 5px 10px;
+      }
+
       .mode-tabs {
         width: 100%;
         order: 3;
@@ -2167,6 +2234,15 @@
         <span class="tab-badge hidden" id="fail-pending-badge">0</span>
       </button>
     </nav>
+
+    <button type="button" id="header-live-clock" aria-live="off" title="현재 시각 (클릭하여 12시간 / 24시간 표시 전환)">
+      <svg class="clock-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <span class="clock-ampm" id="clock-ampm"></span>
+      <span class="clock-time" id="clock-time">--:--:<span class="clock-sec">--</span></span>
+    </button>
 
     <div class="header-actions">
       <button type="button" class="btn" id="open-dict-btn" title="공용 상품 사전 조회 및 관리자 전용 수동 등록">
@@ -6839,10 +6915,59 @@
         });
       }
 
+      function initLiveClock() {
+        const btn = $('header-live-clock');
+        const ampmEl = $('clock-ampm');
+        const timeEl = $('clock-time');
+        if (!btn || !ampmEl || !timeEl) return;
+
+        const CLOCK_24H_KEY = 'dj1_clock_24h_v1';
+        let use24h = false;
+        try { use24h = localStorage.getItem(CLOCK_24H_KEY) === '1'; } catch {}
+        let lastKey = '';
+
+        const renderClock = (force = false) => {
+          const now = new Date();
+          const h24 = now.getHours();
+          const m = String(now.getMinutes()).padStart(2, '0');
+          const s = String(now.getSeconds()).padStart(2, '0');
+          const key = `${use24h ? '24' : '12'}-${h24}-${m}-${s}`;
+          if (!force && key === lastKey) return;
+          lastKey = key;
+
+          if (use24h) {
+            ampmEl.textContent = '';
+            ampmEl.classList.add('hidden');
+            const hh = String(h24).padStart(2, '0');
+            timeEl.innerHTML = `${hh}:${m}:<span class="clock-sec">${s}</span>`;
+          } else {
+            const ampm = h24 < 12 ? '오전' : '오후';
+            const h12 = h24 % 12 || 12;
+            ampmEl.textContent = ampm;
+            ampmEl.classList.remove('hidden');
+            timeEl.innerHTML = `${h12}:${m}:<span class="clock-sec">${s}</span>`;
+          }
+        };
+
+        btn.addEventListener('click', () => {
+          use24h = !use24h;
+          try { localStorage.setItem(CLOCK_24H_KEY, use24h ? '1' : '0'); } catch {}
+          renderClock(true);
+          showToast(use24h ? '시계: 24시간 표시로 변경' : '시계: 오전/오후 12시간 표시로 변경');
+        });
+
+        renderClock(true);
+        setInterval(() => renderClock(false), 250);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) renderClock(true);
+        });
+      }
+
       /* =========================================================================
        * 15. Initial Boot
        * ========================================================================= */
       syncSettingsToUI();
+      initLiveClock();
       initProductDictionaryAndScanner();
       renderRecentChips();
       els.singleCode.value = '182-RCRT1-1-111';
