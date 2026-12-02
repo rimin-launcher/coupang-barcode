@@ -907,11 +907,31 @@
 
     #preview-stage {
       flex: 1;
-      padding: 24px 24px 64px;
+      padding: 16px 24px 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow-x: auto;
+    }
+
+    #preview-print-bar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .preview-print-btn {
+      min-width: 196px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.22);
+    }
+
+    .preview-print-btn:disabled {
+      box-shadow: none;
     }
 
     #pages-container {
@@ -1687,6 +1707,7 @@
       #app-header,
       #control-panel,
       #preview-toolbar,
+      #preview-print-bar,
       #settings-backdrop,
       #bookmark-prompt,
       #toast-container,
@@ -2205,6 +2226,18 @@
           <div class="fail-list" id="fail-list-container"></div>
         </div>
 
+        <!-- Quick Print Bar directly above barcode preview -->
+        <div id="preview-print-bar">
+          <button type="button" class="btn btn-primary preview-print-btn" id="preview-print-btn" disabled title="프린터 자동 인식으로 정확히 인쇄 (Ctrl+P)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span id="preview-print-label">바코드 인쇄하기</span>
+          </button>
+        </div>
+
         <!-- WYSIWYG Print Sheets Container (always present for @media print) -->
         <div id="pages-container"></div>
       </div>
@@ -2720,6 +2753,9 @@
         zoom100: $('zoom-100'),
         zoomIn: $('zoom-in'),
         previewStage: $('preview-stage'),
+        previewPrintBar: $('preview-print-bar'),
+        previewPrintBtn: $('preview-print-btn'),
+        previewPrintLabel: $('preview-print-label'),
         pagesContainer: $('pages-container'),
 
         // Settings drawer
@@ -3262,6 +3298,8 @@
 
         els.headerPrintBtn.disabled = totalItems === 0;
         els.headerPngBtn.disabled = totalItems === 0;
+        els.previewPrintBtn.disabled = totalItems === 0;
+        els.previewPrintLabel.textContent = totalPages > 0 ? `바코드 인쇄하기 (${totalPages}장)` : '바코드 인쇄하기';
 
         els.paperSummaryHint.textContent = '프린터 자동 인식 · 1장';
 
@@ -3271,6 +3309,7 @@
         els.failViewListBtn.classList.toggle('active', state.failView === 'list');
         els.failViewBarcodeBtn.classList.toggle('active', state.failView === 'barcode');
         els.failLogBoard.classList.toggle('hidden', !isFailListView);
+        els.previewPrintBar.classList.toggle('hidden', isFailListView);
         els.pagesContainer.classList.toggle('hidden', isFailListView);
         els.zoomControls.classList.toggle('hidden', isFailListView);
 
@@ -4376,6 +4415,7 @@
         window.print();
       }
       els.headerPrintBtn.addEventListener('click', doPrint);
+      els.previewPrintBtn.addEventListener('click', doPrint);
       els.headerPngBtn.addEventListener('click', () => {
         if (state.mode === 'single' && els.singleCode.value.trim()) saveRecent(els.singleCode.value.trim(), els.singleText.value.trim());
         exportAllPng();
