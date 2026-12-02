@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="물류센터 현장 업무에 최적화된 바코드 생성기 & 토트 재고비우기 실패 기록장. 운송장 1장 정확 인쇄, 단일·여러개(상품/토트 혼합)·연번 생성, 고해상도 PNG 저장을 지원합니다." />
+  <meta name="description" content="물류센터 현장 업무에 최적화된 바코드 생성기 & 토트 재고비우기 실패 기록장. 운송장 프린터 자동 인식 1장 인쇄, 단일·여러개(상품/토트 혼합) 생성, 고해상도 PNG 저장을 지원합니다." />
   <title>대전1 바코드 생성기</title>
   <link rel="canonical" href="https://coupang-barcode.link/" />
   <style id="dynamic-print-style">
@@ -645,32 +645,6 @@
 
     .dropzone-text strong {
       color: var(--ink);
-    }
-
-    .seq-summary {
-      background: var(--bg-subtle);
-      border: 1px solid var(--ui-border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .seq-range {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-      word-break: break-all;
-    }
-
-    .seq-meta {
-      font-size: 11.5px;
-      color: var(--ink-3);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .check-row {
@@ -1804,7 +1778,6 @@
     <nav class="mode-tabs" role="tablist" aria-label="작업 모드 선택">
       <button type="button" class="mode-tab active" role="tab" aria-selected="true" id="tab-btn-single" data-mode="single">단일 생성</button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-batch" data-mode="batch">여러 개 생성</button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-seq" data-mode="seq">연번 생성</button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-fail" data-mode="fail">
         <span>재고비우기 실패</span>
         <span class="tab-badge hidden" id="fail-pending-badge">0</span>
@@ -2004,73 +1977,7 @@
         <div id="batch-error-box" class="alert-box alert-warning hidden"></div>
       </section>
 
-      <!-- Mode 3: Sequential Range Generator -->
-      <section class="panel-section hidden" id="mode-seq">
-        <div class="section-head">
-          <h2 class="section-title">연번(자동 증가) 일괄 생성</h2>
-        </div>
-
-        <div class="field">
-          <div class="field-label-row">
-            <label for="seq-prefix">접두어 (Prefix)</label>
-            <span class="field-hint">빠른 채우기</span>
-          </div>
-          <input type="text" id="seq-prefix" class="input mono" value="182-RCRT1-1-" placeholder="예: 182-RCRT1-1-" spellcheck="false" />
-          <div class="chip-row" id="seq-prefix-chips"></div>
-        </div>
-
-        <div class="row-3">
-          <div class="field">
-            <label for="seq-start">시작 번호</label>
-            <input type="number" id="seq-start" class="input mono" value="1" min="0" />
-          </div>
-          <div class="field">
-            <label for="seq-end">종료 번호</label>
-            <input type="number" id="seq-end" class="input mono" value="12" min="0" />
-          </div>
-          <div class="field">
-            <label for="seq-step">간격</label>
-            <input type="number" id="seq-step" class="input mono" value="1" min="1" max="100" />
-          </div>
-        </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label for="seq-pad">자릿수 (0 채우기)</label>
-            <select id="seq-pad" class="select mono">
-              <option value="0">채우기 없음 (1, 2...)</option>
-              <option value="2">2자리 (01, 02...)</option>
-              <option value="3" selected>3자리 (001, 002...)</option>
-              <option value="4">4자리 (0001, 0002...)</option>
-              <option value="5">5자리 (00001...)</option>
-              <option value="6">6자리 (000001...)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="seq-suffix">접미어 (선택)</label>
-            <input type="text" id="seq-suffix" class="input mono" placeholder="예: -A" spellcheck="false" />
-          </div>
-        </div>
-
-        <div class="field">
-          <div class="field-label-row">
-            <label for="seq-text-tpl">추가 텍스트 템플릿 (선택)</label>
-            <span class="field-hint">{n} 번호 · {code} 코드</span>
-          </div>
-          <input type="text" id="seq-text-tpl" class="input" placeholder="예: 대전1 피킹 토트 #{n}" />
-        </div>
-
-        <div class="seq-summary" id="seq-summary-box">
-          <div class="seq-range" id="seq-range-text">182-RCRT1-1-001 → 182-RCRT1-1-012</div>
-          <div class="seq-meta">
-            <span id="seq-count-text">총 12개 생성</span>
-            <button type="button" class="btn-ghost btn-sm" id="seq-to-batch-btn" style="padding: 2px 6px; font-size: 11.5px; color: var(--accent);">여러 개 탭으로 보내기 →</button>
-          </div>
-        </div>
-        <div id="seq-error-box" class="alert-box alert-danger hidden"></div>
-      </section>
-
-      <!-- Mode 4: Tote Empty-Inventory Failure Scanner Log (Replaces Notepad!) -->
+      <!-- Mode 3: Tote Empty-Inventory Failure Scanner Log (Replaces Notepad!) -->
       <section class="panel-section hidden" id="mode-fail">
         <div class="section-head">
           <h2 class="section-title">토트 재고비우기 실패 기록</h2>
@@ -2571,7 +2478,6 @@
       const STORAGE_KEY = 'dj1_barcode_studio_v31';
       const RECENT_KEY = 'dj1_barcode_recent_v31';
       const FAIL_LOG_KEY = 'dj1_tote_fail_log_v31';
-      const MAX_SEQ_COUNT = 500;
       const MM_TO_PX = 96 / 25.4;
 
       const PAPER_PRESETS = {
@@ -2680,7 +2586,7 @@
       }
 
       const state = {
-        mode: 'single',         // 'single' | 'batch' | 'seq' | 'fail'
+        mode: 'single',         // 'single' | 'batch' | 'fail'
         batchSubMode: 'unified', // 'unified' | 'split'
         failView: 'list',       // 'list' | 'barcode'
         failFilter: 'pending',  // 'pending' | 'all' | 'done'
@@ -2707,7 +2613,6 @@
         failPendingBadge: $('fail-pending-badge'),
         modeSingle: $('mode-single'),
         modeBatch: $('mode-batch'),
-        modeSeq: $('mode-seq'),
         modeFail: $('mode-fail'),
 
         openSettingsBtn: $('open-settings-btn'),
@@ -2753,20 +2658,6 @@
         batchAutoEnter: $('batch-auto-enter'),
         optProductBadge: $('opt-product-badge'),
         batchErrorBox: $('batch-error-box'),
-
-        // Sequential mode
-        seqPrefix: $('seq-prefix'),
-        seqPrefixChips: $('seq-prefix-chips'),
-        seqStart: $('seq-start'),
-        seqEnd: $('seq-end'),
-        seqStep: $('seq-step'),
-        seqPad: $('seq-pad'),
-        seqSuffix: $('seq-suffix'),
-        seqTextTpl: $('seq-text-tpl'),
-        seqRangeText: $('seq-range-text'),
-        seqCountText: $('seq-count-text'),
-        seqToBatchBtn: $('seq-to-batch-btn'),
-        seqErrorBox: $('seq-error-box'),
 
         // Fail Log mode
         scannerAutoPill: $('scanner-auto-pill'),
@@ -3050,55 +2941,6 @@
             els.batchErrorBox.classList.remove('hidden');
           } else {
             els.batchErrorBox.classList.add('hidden');
-          }
-        } else if (state.mode === 'seq') {
-          const prefix = els.seqPrefix.value;
-          const suffix = els.seqSuffix.value;
-          const start = parseInt(els.seqStart.value, 10);
-          const end = parseInt(els.seqEnd.value, 10);
-          const step = Math.max(1, parseInt(els.seqStep.value, 10) || 1);
-          const pad = clamp(parseInt(els.seqPad.value, 10) || 0, 0, 10);
-          const tpl = els.seqTextTpl.value.trim();
-
-          if (!Number.isFinite(start) || !Number.isFinite(end)) {
-            els.seqRangeText.textContent = '시작·종료 번호를 입력하세요';
-            els.seqCountText.textContent = '0개';
-            els.seqErrorBox.classList.add('hidden');
-          } else if (start > end) {
-            els.seqRangeText.textContent = '범위 오류';
-            els.seqCountText.textContent = '0개';
-            els.seqErrorBox.textContent = '시작 번호는 종료 번호보다 작거나 같아야 합니다.';
-            els.seqErrorBox.classList.remove('hidden');
-          } else {
-            const rawCount = Math.floor((end - start) / step) + 1;
-            const capped = rawCount > MAX_SEQ_COUNT;
-            const actualCount = Math.min(rawCount, MAX_SEQ_COUNT);
-
-            const formatNum = (num) => pad > 0 ? String(num).padStart(pad, '0') : String(num);
-            const firstCode = `${prefix}${formatNum(start)}${suffix}`;
-            const lastNum = start + (actualCount - 1) * step;
-            const lastCode = `${prefix}${formatNum(lastNum)}${suffix}`;
-
-            els.seqRangeText.textContent = actualCount === 1 ? firstCode : `${firstCode} → ${lastCode}`;
-            els.seqCountText.textContent = capped
-              ? `최대 ${MAX_SEQ_COUNT}개까지만 한 번에 생성됩니다 (요청 ${rawCount}개)`
-              : `총 ${actualCount}개 생성`;
-
-            const testCheck = encodeCode128(firstCode, encMode);
-            if (testCheck.error) {
-              errors.push({ line: 1, code: firstCode, message: testCheck.error });
-              els.seqErrorBox.textContent = testCheck.error;
-              els.seqErrorBox.classList.remove('hidden');
-            } else {
-              els.seqErrorBox.classList.add('hidden');
-              for (let i = 0; i < actualCount; i++) {
-                const nStr = formatNum(start + i * step);
-                const code = `${prefix}${nStr}${suffix}`;
-                const text = tpl ? tpl.replace(/\{n\}/g, nStr).replace(/\{code\}/g, code) : '';
-                const rule = matchRule(code);
-                items.push({ code, text, rule, isRuleMatched: !!rule });
-              }
-            }
           }
         } else if (state.mode === 'fail') {
           const filtered = getFilteredFailLogs();
@@ -3784,7 +3626,6 @@
         });
         els.modeSingle.classList.toggle('hidden', mode !== 'single');
         els.modeBatch.classList.toggle('hidden', mode !== 'batch');
-        els.modeSeq.classList.toggle('hidden', mode !== 'seq');
         els.modeFail.classList.toggle('hidden', mode !== 'fail');
 
         renderPreview();
@@ -3831,33 +3672,7 @@
           btn.classList.toggle('active', btn.dataset.pos === s.style.textPos);
         });
 
-        renderSeqPrefixChips();
         renderRulesList();
-      }
-
-      function renderSeqPrefixChips() {
-        els.seqPrefixChips.innerHTML = '';
-        const presets = [];
-        const seen = new Set();
-        const addPreset = (label, val) => {
-          if (!val || seen.has(val)) return;
-          seen.add(val);
-          presets.push({ label, val });
-        };
-        state.settings.rules.forEach(r => {
-          if (r.enabled && r.pattern) addPreset(`${r.pattern} (${r.badgeText})`, r.pattern);
-        });
-        addPreset('DJ1-LOC-', 'DJ1-LOC-');
-        addPreset('SKU-', 'SKU-');
-
-        presets.slice(0, 5).forEach(p => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'chip mono';
-          btn.textContent = p.label;
-          btn.addEventListener('click', () => { els.seqPrefix.value = p.val; renderPreview(); });
-          els.seqPrefixChips.appendChild(btn);
-        });
       }
 
       function renderRecentChips() {
@@ -4249,21 +4064,6 @@
       ['dragenter', 'dragover'].forEach(evt => els.csvDropzone.addEventListener(evt, (e) => { e.preventDefault(); els.csvDropzone.classList.add('dragover'); }));
       ['dragleave', 'drop'].forEach(evt => els.csvDropzone.addEventListener(evt, (e) => { e.preventDefault(); els.csvDropzone.classList.remove('dragover'); }));
       els.csvDropzone.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readUploadedBatchFile(f); });
-
-      // Sequential mode
-      [els.seqPrefix, els.seqStart, els.seqEnd, els.seqStep, els.seqPad, els.seqSuffix, els.seqTextTpl].forEach(el => {
-        el.addEventListener('input', renderPreview);
-        el.addEventListener('change', renderPreview);
-      });
-      els.seqToBatchBtn.addEventListener('click', () => {
-        if (state.items.length === 0) return;
-        switchBatchSubMode('unified');
-        els.batchInput.value = state.items.map(it => (it.text ? `${it.code}, ${it.text}` : it.code)).join('\n');
-        batchUnifiedHook.syncLen();
-        els.batchSkipHeader.checked = false;
-        switchMode('batch');
-        showToast(`${state.items.length}개 항목을 여러 개 생성 탭으로 보냈습니다.`);
-      });
 
       // Fail Log mode events (No-Enter Scanner-Gun Optimized!)
       const failScanner = { lastTime: 0, burstChars: 0, prevLen: 0, timer: null, wasPaste: false };
