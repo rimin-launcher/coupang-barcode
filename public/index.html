@@ -772,59 +772,42 @@
       margin-top: 12px;
     }
 
-    .paper-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .paper-opt {
-      border: 1px solid var(--ui-border);
-      background: var(--bg-subtle);
+    .paper-auto-card {
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
       border-radius: var(--radius-sm);
-      padding: 8px 9px;
-      text-align: left;
-      transition: background-color 0.08s ease;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 4px;
     }
 
-    .paper-opt:hover {
-      border-color: #94a3b8;
-      background: #ffffff;
+    .paper-auto-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    .paper-opt.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1px var(--accent);
+    .paper-auto-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
     }
 
-    .paper-opt-name {
-      font-size: 12px;
+    .paper-auto-name {
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--ink);
-    }
-
-    .paper-opt.active .paper-opt-name {
       color: var(--accent);
     }
 
-    .paper-opt-desc {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--ink-3);
-    }
-
-    .custom-paper-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--ui-border);
-      border-radius: var(--radius-sm);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .paper-auto-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--ink-2);
+      word-break: keep-all;
     }
 
     .seg-control {
@@ -2170,78 +2153,12 @@
           <span class="field-hint" id="paper-summary-hint">프린터 자동 인식 · 1장</span>
         </div>
 
-        <div class="alert-box alert-success" style="font-size: 11.5px; padding: 7px 10px;">
-          <strong>운송장 크기 자동 맞춤 + 빈 용지 방지</strong> — 용지 치수를 몰라도 프린터에 인식된 크기에 맞춰 바코드 1개당 정확히 1장만 출력됩니다.
-        </div>
-
-        <div class="paper-grid" id="paper-preset-grid" role="radiogroup" aria-label="인쇄 용지 프리셋">
-          <button type="button" class="paper-opt active" data-preset="auto-printer">
-            <span class="paper-opt-name">프린터 자동 맞춤</span>
-            <span class="paper-opt-desc">운송장 크기 자동 · 1장</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="waybill-100x120">
-            <span class="paper-opt-name">운송장 (표준)</span>
-            <span class="paper-opt-desc">100 × 120 mm · 1장</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="waybill-100x150">
-            <span class="paper-opt-name">운송장 (대형)</span>
-            <span class="paper-opt-desc">100 × 150 mm · 1장</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="a6-portrait">
-            <span class="paper-opt-name">A6 세로 (1장씩)</span>
-            <span class="paper-opt-desc">105 × 148 mm</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="a6-landscape">
-            <span class="paper-opt-name">A6 가로 (1장씩)</span>
-            <span class="paper-opt-desc">148 × 105 mm</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="a4-2x4">
-            <span class="paper-opt-name">A4 격자 (2×4)</span>
-            <span class="paper-opt-desc">210×297 · 8칸</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="a4-2x5">
-            <span class="paper-opt-name">A4 격자 (2×5)</span>
-            <span class="paper-opt-desc">210×297 · 10칸</span>
-          </button>
-          <button type="button" class="paper-opt" data-preset="custom">
-            <span class="paper-opt-name">직접 지정 (mm)</span>
-            <span class="paper-opt-desc">크기 · 칸수 설정</span>
-          </button>
-        </div>
-
-        <div id="custom-paper-box" class="custom-paper-box hidden">
-          <div class="row-3">
-            <div class="field">
-              <label for="custom-w">가로 (mm)</label>
-              <input type="number" id="custom-w" class="input mono" value="100" min="30" max="420" />
-            </div>
-            <div class="field">
-              <label for="custom-h">세로 (mm)</label>
-              <input type="number" id="custom-h" class="input mono" value="120" min="20" max="594" />
-            </div>
-            <div class="field">
-              <label for="custom-margin">여백 (mm)</label>
-              <input type="number" id="custom-margin" class="input mono" value="5" min="0" max="30" />
-            </div>
+        <div class="paper-auto-card" role="status" aria-live="polite">
+          <div class="paper-auto-head">
+            <span class="paper-auto-dot" aria-hidden="true"></span>
+            <span class="paper-auto-name">프린터 자동 인식 (기본)</span>
           </div>
-          <div class="row-2">
-            <div class="field">
-              <label for="custom-cols">가로 칸수 (열)</label>
-              <input type="number" id="custom-cols" class="input mono" value="1" min="1" max="6" />
-            </div>
-            <div class="field">
-              <label for="custom-rows">세로 칸수 (행)</label>
-              <input type="number" id="custom-rows" class="input mono" value="1" min="1" max="14" />
-            </div>
-          </div>
-        </div>
-
-        <div id="cut-guide-row" class="check-row hidden">
-          <label class="check-label">
-            <input type="checkbox" id="opt-cut-guides" checked />
-            격자 절취선(점선) 표시
-          </label>
-          <span class="field-hint">A4 재단 시 편리</span>
+          <p class="paper-auto-desc">프린터에 인식된 운송장 용지 크기에 자동으로 맞춰 바코드 1개당 정확히 1장만 인쇄됩니다.</p>
         </div>
       </section>
 
@@ -2658,13 +2575,7 @@
       const MM_TO_PX = 96 / 25.4;
 
       const PAPER_PRESETS = {
-        'auto-printer':    { label: '프린터 자동 맞춤', w: 100, h: 125, cols: 1, rows: 1, margin: 5, autoSize: true },
-        'waybill-100x120': { label: '운송장 표준',     w: 100, h: 120, cols: 1, rows: 1, margin: 5 },
-        'waybill-100x150': { label: '운송장 대형',     w: 100, h: 150, cols: 1, rows: 1, margin: 6 },
-        'a6-portrait':     { label: 'A6 세로',        w: 105, h: 148, cols: 1, rows: 1, margin: 7 },
-        'a6-landscape':    { label: 'A6 가로',        w: 148, h: 105, cols: 1, rows: 1, margin: 7 },
-        'a4-2x4':          { label: 'A4 격자 2×4',    w: 210, h: 297, cols: 2, rows: 4, margin: 10 },
-        'a4-2x5':          { label: 'A4 격자 2×5',    w: 210, h: 297, cols: 2, rows: 5, margin: 10 }
+        'auto-printer': { label: '프린터 자동 인식', w: 100, h: 125, cols: 1, rows: 1, margin: 5, autoSize: true }
       };
 
       const PRODUCT_BADGE_RULE = {
@@ -2688,9 +2599,6 @@
           }
         ],
         paperPreset: 'auto-printer',
-        paperAutoMigrated: true,
-        customPaper: { w: 100, h: 120, cols: 1, rows: 1, margin: 5 },
-        showCutGuides: true,
         showProductBadge: false,
         autoEnterScan: true,
         style: {
@@ -2709,16 +2617,10 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return structuredClone(DEFAULT_SETTINGS);
           const parsed = JSON.parse(raw);
-          const migratedPreset = !parsed.paperAutoMigrated && parsed.paperPreset === 'waybill-100x120'
-            ? 'auto-printer'
-            : (parsed.paperPreset || DEFAULT_SETTINGS.paperPreset);
           return {
             siteTitle: typeof parsed.siteTitle === 'string' && parsed.siteTitle.trim() ? parsed.siteTitle.trim() : DEFAULT_SETTINGS.siteTitle,
             rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules),
-            paperPreset: migratedPreset,
-            paperAutoMigrated: true,
-            customPaper: { ...DEFAULT_SETTINGS.customPaper, ...(parsed.customPaper || {}) },
-            showCutGuides: parsed.showCutGuides !== undefined ? !!parsed.showCutGuides : true,
+            paperPreset: 'auto-printer',
             showProductBadge: !!parsed.showProductBadge,
             autoEnterScan: parsed.autoEnterScan !== undefined ? !!parsed.autoEnterScan : true,
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) }
@@ -2896,16 +2798,7 @@
         failListContainer: $('fail-list-container'),
 
         // Paper layout
-        paperPresetGrid: $('paper-preset-grid'),
         paperSummaryHint: $('paper-summary-hint'),
-        customPaperBox: $('custom-paper-box'),
-        customW: $('custom-w'),
-        customH: $('custom-h'),
-        customMargin: $('custom-margin'),
-        customCols: $('custom-cols'),
-        customRows: $('custom-rows'),
-        cutGuideRow: $('cut-guide-row'),
-        optCutGuides: $('opt-cut-guides'),
 
         // Style controls
         optHeight: $('opt-height'),
@@ -2973,19 +2866,7 @@
       }
 
       function getCurrentPaper() {
-        const key = state.settings.paperPreset;
-        if (key === 'custom') {
-          const c = state.settings.customPaper;
-          return {
-            label: `사용자 ${c.w}×${c.h}`,
-            w: clamp(Number(c.w) || 100, 30, 420),
-            h: clamp(Number(c.h) || 120, 20, 594),
-            cols: clamp(Math.round(Number(c.cols) || 1), 1, 6),
-            rows: clamp(Math.round(Number(c.rows) || 1), 1, 14),
-            margin: clamp(Number(c.margin) || 0, 0, 30)
-          };
-        }
-        return PAPER_PRESETS[key] || PAPER_PRESETS['auto-printer'];
+        return PAPER_PRESETS['auto-printer'];
       }
 
       function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
@@ -3540,13 +3421,7 @@
         els.headerPrintBtn.disabled = totalItems === 0;
         els.headerPngBtn.disabled = totalItems === 0;
 
-        els.paperSummaryHint.textContent = paper.autoSize
-          ? '프린터 용지 자동 인식 · 1장 맞춤'
-          : (perPage > 1
-            ? `${paper.w}×${paper.h}mm · ${paper.cols}×${paper.rows} (${perPage}칸)`
-            : `${paper.w}×${paper.h}mm · 1장씩`);
-
-        els.cutGuideRow.classList.toggle('hidden', perPage <= 1);
+        els.paperSummaryHint.textContent = '프린터 자동 인식 · 1장';
 
         // Toggle Fail Log board vs Barcode sheets
         const isFailListView = state.mode === 'fail' && state.failView === 'list';
@@ -3575,7 +3450,7 @@
               </svg>
             </div>
             <h2>바코드 데이터를 입력해 주세요</h2>
-            <p>왼쪽 입력창에 상품·토트 바코드를 입력하면<br/>선택한 용지(<strong>${escapeXml(paper.label)}</strong>) 규격대로 1장씩 정확히 미리보기됩니다.</p>
+            <p>왼쪽 입력창에 상품·토트 바코드를 입력하면<br/><strong>프린터 자동 인식</strong> 규격으로 1장씩 정확히 미리보기됩니다.</p>
             <div class="empty-actions">
               <button type="button" class="btn btn-primary btn-sm" id="empty-try-tote">토트바코드 예시</button>
               <button type="button" class="btn btn-sm" id="empty-try-mix">토트+상품 여러 개 예시</button>
@@ -3601,7 +3476,6 @@
         const sheetPxH = paper.h * MM_TO_PX;
         const scaledW = Math.round(sheetPxW * scale);
         const scaledH = Math.round(sheetPxH * scale);
-        const showCut = perPage > 1 && state.settings.showCutGuides;
 
         const frag = document.createDocumentFragment();
 
@@ -3615,7 +3489,7 @@
           scaleBox.style.height = `${scaledH}px`;
 
           const sheet = document.createElement('div');
-          sheet.className = 'print-sheet' + (showCut ? ' show-cut-guides' : '') + (paper.autoSize ? ' auto-fit-print' : '');
+          sheet.className = 'print-sheet auto-fit-print';
           sheet.style.width = `${paper.w}mm`;
           sheet.style.height = `${paper.h}mm`;
           sheet.style.padding = `${paper.margin}mm`;
@@ -3628,10 +3502,6 @@
             const item = state.items[startIdx + slot];
             if (item) {
               sheet.appendChild(renderLabelCell(item, paper, style));
-            } else if (showCut) {
-              const blank = document.createElement('div');
-              blank.className = 'label-cell empty-cell';
-              sheet.appendChild(blank);
             }
           }
 
@@ -3640,9 +3510,7 @@
 
           const meta = document.createElement('div');
           meta.className = 'sheet-meta';
-          meta.textContent = paper.autoSize
-            ? `${p + 1} / ${totalPages} 장 · 프린터 자동 맞춤 (인쇄 시 운송장 크기에 자동 조정)`
-            : `${p + 1} / ${totalPages} 장 · ${paper.label} (${paper.w}×${paper.h}mm)`;
+          meta.textContent = `${p + 1} / ${totalPages} 장 · 프린터 자동 인식 (인쇄 시 운송장 크기에 자동 맞춤)`;
           wrapper.appendChild(meta);
 
           frag.appendChild(wrapper);
@@ -3942,17 +3810,6 @@
         els.siteTitleHeading.textContent = s.siteTitle;
         els.settingSiteTitle.value = s.siteTitle;
         els.activeRuleCount.textContent = String(s.rules.filter(r => r.enabled).length);
-
-        els.paperPresetGrid.querySelectorAll('.paper-opt').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.preset === s.paperPreset);
-        });
-        els.customPaperBox.classList.toggle('hidden', s.paperPreset !== 'custom');
-        els.customW.value = s.customPaper.w;
-        els.customH.value = s.customPaper.h;
-        els.customMargin.value = s.customPaper.margin;
-        els.customCols.value = s.customPaper.cols;
-        els.customRows.value = s.customPaper.rows;
-        els.optCutGuides.checked = s.showCutGuides;
         els.optProductBadge.checked = s.showProductBadge;
         els.batchAutoEnter.checked = s.autoEnterScan;
         els.failAutoEnter.checked = s.autoEnterScan;
@@ -4685,30 +4542,6 @@
         showToast('실패 토트 기록을 모두 비웠습니다.');
       });
 
-      // Paper layout events
-      els.paperPresetGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('.paper-opt[data-preset]');
-        if (!btn) return;
-        state.settings.paperPreset = btn.dataset.preset;
-        saveSettings();
-        syncSettingsToUI();
-        renderPreview();
-      });
-      [els.customW, els.customH, els.customMargin, els.customCols, els.customRows].forEach(el => {
-        el.addEventListener('input', () => {
-          state.settings.customPaper = {
-            w: Number(els.customW.value) || 100,
-            h: Number(els.customH.value) || 120,
-            margin: Number(els.customMargin.value) || 0,
-            cols: Number(els.customCols.value) || 1,
-            rows: Number(els.customRows.value) || 1
-          };
-          saveSettings();
-          renderPreview();
-        });
-      });
-      els.optCutGuides.addEventListener('change', () => { state.settings.showCutGuides = els.optCutGuides.checked; saveSettings(); renderPreview(); });
-
       // Style controls
       els.optHeight.addEventListener('input', () => { state.settings.style.height = Number(els.optHeight.value); els.valHeight.textContent = `${state.settings.style.height} px`; saveSettings(); renderPreview(); });
       els.optBarWidth.addEventListener('input', () => { state.settings.style.barWidth = Number(els.optBarWidth.value); els.valBarWidth.textContent = `${state.settings.style.barWidth.toFixed(1)}×`; saveSettings(); renderPreview(); });
@@ -4843,7 +4676,7 @@
           state.settings = {
             ...structuredClone(DEFAULT_SETTINGS),
             ...parsed,
-            customPaper: { ...DEFAULT_SETTINGS.customPaper, ...(parsed.customPaper || {}) },
+            paperPreset: 'auto-printer',
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) },
             rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules)
           };
