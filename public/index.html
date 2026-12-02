@@ -2775,6 +2775,18 @@
           </div>
         </div>
 
+        <!-- Admin-only 1-Click Legacy LocalStorage Migration Banner -->
+        <div class="photo-admin-box hidden" id="dict-legacy-migrate-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <strong style="color: #1e40af; font-size: 12.5px;">📦 이전 버전 저장 상품 <span id="dict-legacy-count">0</span>개 발견</strong>
+            <button type="button" class="btn-ghost btn-sm" id="dict-legacy-dismiss-btn" style="font-size: 11px; padding: 2px 6px;">숨기기</button>
+          </div>
+          <div style="font-size: 11.5px; color: var(--ink-2); line-height: 1.45; word-break: keep-all;">
+            이전 버전(v3.4)에서 이 기기에 저장해 둔 상품명이 남아 있습니다. 아래 버튼을 누르면 공용 서버 사전으로 한 번에 옮겨집니다.
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="dict-legacy-migrate-btn">공용 사전(서버)으로 한 번에 옮기기</button>
+        </div>
+
         <!-- Admin-only Manual Registration Form -->
         <div class="rule-form-box hidden" id="dict-admin-form-box">
           <div class="section-head">
@@ -3411,6 +3423,10 @@
         adminLoginBtn: $('admin-login-btn'),
         adminLogoutBtn: $('admin-logout-btn'),
         adminSetupGuide: $('admin-setup-guide'),
+        dictLegacyMigrateBox: $('dict-legacy-migrate-box'),
+        dictLegacyCount: $('dict-legacy-count'),
+        dictLegacyMigrateBtn: $('dict-legacy-migrate-btn'),
+        dictLegacyDismissBtn: $('dict-legacy-dismiss-btn'),
         dictAdminFormBox: $('dict-admin-form-box'),
         dictAdminBulkBox: $('dict-admin-bulk-box'),
         dictAdminFooter: $('dict-admin-footer'),
@@ -5524,8 +5540,36 @@
         if (els.dictAdminFooter) els.dictAdminFooter.classList.toggle('hidden', !isAdmin);
         if (els.photoAdminRegisterBox) els.photoAdminRegisterBox.classList.toggle('hidden', !isAdmin);
 
+        if (els.dictLegacyMigrateBox) {
+          const legacyEntries = isAdmin ? getLegacyLocalDictEntries() : [];
+          if (legacyEntries.length > 0 && els.dictLegacyCount) {
+            els.dictLegacyCount.textContent = String(legacyEntries.length);
+            els.dictLegacyMigrateBox.classList.remove('hidden');
+          } else {
+            els.dictLegacyMigrateBox.classList.add('hidden');
+          }
+        }
+
         renderProductDictList();
         renderPreview();
+      }
+
+      function getLegacyLocalDictEntries() {
+        try {
+          const raw = localStorage.getItem('dj1_product_dict_v1');
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [];
+          const out = [];
+          Object.entries(parsed).forEach(([k, v]) => {
+            const code = normalizeProductCode(k);
+            const name = typeof v === 'string' ? v.trim() : (v && typeof v.name === 'string' ? v.name.trim() : '');
+            if (code && name) out.push({ code, name });
+          });
+          return out;
+        } catch {
+          return [];
+        }
       }
 
       function openDictDrawer(prefillCode = '') {
@@ -6392,6 +6436,28 @@
           resetDictForm();
           syncAdminUI();
           showToast('관리자 모드에서 로그아웃했습니다.');
+        });
+
+        els.dictLegacyMigrateBtn.addEventListener('click', async () => {
+          const entries = getLegacyLocalDictEntries();
+          if (entries.length === 0) {
+            els.dictLegacyMigrateBox.classList.add('hidden');
+            return;
+          }
+          els.dictLegacyMigrateBtn.disabled = true;
+          els.dictLegacyMigrateBtn.textContent = '공용 사전으로 옮기는 중...';
+          const res = await adminUpsertServerDict({ entries });
+          els.dictLegacyMigrateBtn.disabled = false;
+          els.dictLegacyMigrateBtn.textContent = '공용 사전(서버)으로 한 번에 옮기기';
+          if (res.ok) {
+            try { localStorage.removeItem('dj1_product_dict_v1'); } catch {}
+            els.dictLegacyMigrateBox.classList.add('hidden');
+            showToast(`이전 버전 상품 ${res.changed}개를 공용 서버 사전으로 옮겼습니다!`);
+          }
+        });
+
+        els.dictLegacyDismissBtn.addEventListener('click', () => {
+          if (els.dictLegacyMigrateBox) els.dictLegacyMigrateBox.classList.add('hidden');
         });
 
         // Admin Dictionary Form Actions
