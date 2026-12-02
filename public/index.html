@@ -1,0 +1,4988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="물류센터 현장 업무에 최적화된 바코드 생성기 & 토트 재고비우기 실패 기록장. 운송장 1장 정확 인쇄, 단일·여러개(상품/토트 혼합)·연번 생성, 고해상도 PNG 저장을 지원합니다." />
+  <title>대전1 바코드 생성기</title>
+  <link rel="canonical" href="https://coupang-barcode.link/" />
+  <style id="dynamic-print-style">
+    @media print {
+      @page {
+        size: auto;
+        margin: 0;
+      }
+    }
+  </style>
+  <style>
+    :root {
+      --bg-canvas: #f3f5f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #eef2f6;
+      --ui-border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-ring: rgba(29, 78, 216, 0.18);
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-paper: 0 12px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --header-h: 60px;
+      --sidebar-w: 424px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* ================= Header ================= */
+    #app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: var(--header-h);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      background: var(--bg-muted);
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      border: 1px solid rgba(203, 213, 225, 0.5);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: var(--ink);
+    }
+
+    .mode-tab.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ================= Buttons ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #991b1b;
+      border-color: #991b1b;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 6px 9px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-muted);
+      border-color: transparent;
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .btn-danger-soft {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-success-soft {
+      color: var(--success);
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .btn-success-soft:hover:not(:disabled) {
+      background: #d1fae5;
+    }
+
+    .rule-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-weight: 500;
+    }
+
+    /* ================= Workspace Layout ================= */
+    #workspace {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: calc(100vh - var(--header-h));
+    }
+
+    #control-panel {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--ui-border);
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--header-h));
+      position: sticky;
+      top: var(--header-h);
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .panel-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    /* ================= Form Controls ================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .input:hover, .select:hover, .textarea:hover {
+      border-color: #94a3b8;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .input.mono, .textarea.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .input.scanner-input {
+      padding: 11px 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      border-width: 1.5px;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .input.has-clear {
+      padding-right: 34px;
+    }
+
+    .input-clear-btn {
+      position: absolute;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: var(--bg-muted);
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .input-clear-btn:hover {
+      background: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 138px;
+      line-height: 1.55;
+      tab-size: 4;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .textarea.compact {
+      min-height: 98px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+
+    .stepper button {
+      border: none;
+      background: var(--bg-subtle);
+      width: 32px;
+      height: 34px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .stepper button:hover {
+      background: var(--bg-muted);
+      color: var(--ink);
+    }
+
+    .stepper input {
+      width: 52px;
+      height: 34px;
+      border: none;
+      border-left: 1px solid var(--ui-border);
+      border-right: 1px solid var(--ui-border);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .stepper input:focus {
+      outline: none;
+      background: var(--accent-soft);
+    }
+
+    .match-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .alert-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.5;
+      display: block;
+      word-break: keep-all;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .alert-info {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--ui-border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      color: var(--accent);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .chip.mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-text {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .dropzone-text strong {
+      color: var(--ink);
+    }
+
+    .seq-summary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .seq-range {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .seq-meta {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .slider-header label {
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 4px 0;
+    }
+
+    details.panel-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    details.panel-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.panel-details > summary .chevron {
+      transition: transform 0.16s ease;
+      color: var(--ink-3);
+    }
+
+    details.panel-details[open] > summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .details-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .paper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .paper-opt {
+      border: 1px solid var(--ui-border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      text-align: left;
+      transition: background-color 0.08s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .paper-opt:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .paper-opt.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .paper-opt-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .paper-opt.active .paper-opt-name {
+      color: var(--accent);
+    }
+
+    .paper-opt-desc {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+    }
+
+    .custom-paper-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-muted);
+      padding: 2px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+
+    .seg-control.cols-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 6px;
+      border-radius: 5px;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ================= Right Preview & Failure Log Panel ================= */
+    #preview-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-canvas);
+    }
+
+    #preview-toolbar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 20;
+      background: rgba(243, 245, 248, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-stats {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--bg-surface);
+      border: 1px solid var(--ui-border);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .stat-pill strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .stat-pill.warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .stat-pill.good {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-muted);
+      color: var(--ink);
+    }
+
+    .zoom-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    #preview-stage {
+      flex: 1;
+      padding: 24px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    #pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+    }
+
+    /* ================= Tote Failure Log Board (Replaces Notepad) ================= */
+    #fail-log-board {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fail-board-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fail-board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fail-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--ui-border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .fail-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--ui-border);
+    }
+
+    .fail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fail-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto minmax(160px, 1.15fr) minmax(140px, 1.3fr) auto;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.14s, background-color 0.14s;
+    }
+
+    .fail-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .fail-row.resolved {
+      background: var(--bg-subtle);
+      opacity: 0.72;
+    }
+
+    .fail-row.flash-dup {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .fail-row.flash-new {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .fail-code-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .fail-code-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .fail-code-text {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .fail-row.resolved .fail-code-text {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .status-chip.pending {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .status-chip.done {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .fail-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .fail-memo-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .fail-memo-input:hover {
+      border-color: var(--ui-border);
+      background: #ffffff;
+    }
+
+    .fail-memo-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .fail-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ================= Paper Sheet & Label Rendering ================= */
+    .sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-scale-box {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .print-sheet {
+      background: #ffffff;
+      box-shadow: var(--shadow-paper);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 3px;
+      box-sizing: border-box;
+      display: grid;
+      overflow: hidden;
+      transform-origin: top center;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .sheet-meta {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .label-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4mm;
+      overflow: hidden;
+      background: #ffffff;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .print-sheet.show-cut-guides .label-cell {
+      border: 0.35mm dashed #cbd5e1;
+    }
+
+    .label-cell.empty-cell {
+      pointer-events: none;
+    }
+
+    .label-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .label-badge {
+      color: #000000;
+      font-weight: 800;
+      line-height: 1.25;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .label-badge.style-box {
+      padding: 4px 16px;
+      border: 3px solid #000000;
+      border-radius: 8px;
+      background: #ffffff;
+      display: inline-block;
+    }
+
+    .label-badge.style-solid {
+      padding: 5px 16px;
+      border-radius: 7px;
+      background: #000000;
+      color: #ffffff;
+      display: inline-block;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .label-badge.style-plain {
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    .label-extra-text {
+      color: #000000;
+      font-weight: 700;
+      line-height: 1.3;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .barcode-svg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .barcode-svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+
+    .label-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .label-cell:hover .label-actions,
+    .label-cell:focus-within .label-actions {
+      opacity: 1;
+    }
+
+    .label-act-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+
+    .label-act-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      max-width: 460px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      margin-top: 20px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-state p {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.55;
+    }
+
+    .empty-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= Settings Drawer ================= */
+    #settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    #settings-backdrop.open {
+      display: flex;
+    }
+
+    #settings-drawer {
+      width: min(460px, 100vw);
+      height: 100%;
+      background: var(--bg-surface);
+      box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideInRight 0.16s ease-out;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(28px); opacity: 0.5; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--ui-border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rule-card {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-card.disabled {
+      opacity: 0.6;
+    }
+
+    .rule-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-pattern-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    .rule-preview-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .rule-preview-badge.style-box {
+      border: 2px solid #000;
+      border-radius: 5px;
+      padding: 2px 8px;
+      background: #fff;
+      color: #000;
+    }
+
+    .rule-preview-badge.style-solid {
+      border-radius: 5px;
+      padding: 3px 9px;
+      background: #000;
+      color: #fff;
+    }
+
+    .rule-preview-badge.style-plain {
+      color: #000;
+    }
+
+    .rule-form-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ================= Top-Right Bookmark Prompt ================= */
+    #bookmark-prompt {
+      position: fixed;
+      top: 68px;
+      right: 20px;
+      z-index: 70;
+      width: min(336px, calc(100vw - 24px));
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: bmDropIn 0.2s ease-out;
+    }
+
+    @keyframes bmDropIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .bm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bm-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bm-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .bm-migrated-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 99px;
+      margin-bottom: 2px;
+    }
+
+    .bm-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .bm-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .bm-guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .bm-key {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .bm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* ================= Toast ================= */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 15px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      animation: toastIn 0.16s ease-out;
+      pointer-events: auto;
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .toast.warn {
+      background: #92400e;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 1080px) {
+      #workspace {
+        grid-template-columns: 1fr;
+      }
+
+      #control-panel {
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+      }
+
+      #preview-toolbar {
+        position: static;
+      }
+
+      .kbd {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      #app-header {
+        padding: 10px 12px;
+      }
+
+      .mode-tabs {
+        width: 100%;
+        order: 3;
+      }
+
+      .mode-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 12px;
+      }
+
+      .header-actions .btn span.hide-sm {
+        display: none;
+      }
+
+      #control-panel {
+        padding: 14px;
+      }
+
+      #preview-toolbar {
+        padding: 10px 14px;
+      }
+
+      #preview-stage {
+        padding: 16px 10px 40px;
+      }
+
+      .fail-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      #toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        align-items: center;
+      }
+
+      .label-actions {
+        opacity: 1;
+      }
+    }
+
+    /* ================= PRINT MEDIA: ZERO BLANK 2ND SHEET GUARANTEE =================
+     * Why old waybill sites printed 2 pages for 1 label:
+     *   1) visibility:hidden left UI height in layout flow (spilling onto page 2)
+     *   2) fixed mm height (e.g. 148mm) exceeded thermal driver printable height by 0.5-3mm
+     * Fix:
+     *   - display:none on ALL non-print UI
+     *   - font-size:0 / line-height:0 on print wrapper to eliminate phantom text-node line breaks
+     *   - Each print-sheet uses 97vh (safely inside ACTUAL printer printable height!)
+     *     so 1 label ALWAYS fits on 1 physical waybill sheet, never 2!
+     *   - break-after:page ONLY on :not(:last-child)
+     * ============================================================================== */
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+      }
+
+      #app-header,
+      #control-panel,
+      #preview-toolbar,
+      #settings-backdrop,
+      #bookmark-prompt,
+      #toast-container,
+      #fail-log-board,
+      .sheet-meta,
+      .label-actions,
+      .empty-state {
+        display: none !important;
+      }
+
+      #workspace,
+      #preview-panel,
+      #preview-stage,
+      #pages-container,
+      .sheet-scale-box {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+        gap: 0 !important;
+      }
+
+      #pages-container.hidden {
+        display: block !important;
+      }
+
+      .sheet-wrapper {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .sheet-wrapper:not(:last-child) {
+        break-after: page !important;
+        page-break-after: always !important;
+      }
+
+      .sheet-wrapper:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+
+      .print-sheet {
+        display: grid !important;
+        width: 100% !important;
+        height: 97vh !important;
+        max-height: 97vh !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+        box-sizing: border-box !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= Top Header ================= -->
+  <header id="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 id="site-title-heading">대전1 바코드 생성기</h1>
+        <span class="version-tag">v3.3</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="작업 모드 선택">
+      <button type="button" class="mode-tab active" role="tab" aria-selected="true" id="tab-btn-single" data-mode="single">단일 생성</button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-batch" data-mode="batch">여러 개 생성</button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-seq" data-mode="seq">연번 생성</button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-fail" data-mode="fail">
+        <span>재고비우기 실패</span>
+        <span class="tab-badge hidden" id="fail-pending-badge">0</span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="open-settings-btn" title="사이트명 및 자동 배지 규칙 설정">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="hide-sm">규칙·설정</span>
+        <span class="rule-count-badge" id="active-rule-count">1</span>
+      </button>
+
+      <button type="button" class="btn" id="header-png-btn" disabled title="고해상도 PNG 이미지 저장">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span class="hide-sm">PNG 저장</span>
+      </button>
+
+      <button type="button" class="btn btn-primary" id="header-print-btn" disabled title="현재 용지 설정대로 정확히 인쇄 (Ctrl+P)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>인쇄하기</span>
+        <span class="kbd">Ctrl+P</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= Main Studio Workspace ================= -->
+  <main id="workspace">
+
+    <!-- Left Sidebar Controls -->
+    <aside id="control-panel" aria-label="입력 및 인쇄 설정">
+
+      <!-- Mode 1: Single Input -->
+      <section class="panel-section" id="mode-single">
+        <div class="section-head">
+          <h2 class="section-title">단일 바코드 입력</h2>
+          <div class="chip-row">
+            <button type="button" class="chip" id="single-sample-tote">토트 예시</button>
+            <button type="button" class="chip" id="single-sample-prod">상품 예시</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="single-code">바코드 데이터</label>
+            <span id="single-rule-pill" class="match-pill hidden"></span>
+          </div>
+          <div class="input-wrap">
+            <input type="text" id="single-code" class="input mono has-clear" placeholder="예: 182-RCRT1-1-111 또는 상품 바코드" autocomplete="off" spellcheck="false" />
+            <button type="button" class="input-clear-btn hidden" id="single-code-clear" aria-label="바코드 데이터 지우기">&times;</button>
+          </div>
+          <div id="single-error-box" class="alert-box alert-danger hidden"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="single-text">추가 텍스트 (상품명 · 구역 등)</label>
+            <span class="field-hint" id="single-text-pos-hint">바코드 상단에 표시</span>
+          </div>
+          <div class="input-wrap">
+            <input type="text" id="single-text" class="input has-clear" placeholder="예: A구역 피킹용 / 상품명" autocomplete="off" />
+            <button type="button" class="input-clear-btn hidden" id="single-text-clear" aria-label="추가 텍스트 지우기">&times;</button>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label for="single-copies" style="font-weight: 600; color: var(--ink-2);">동일 라벨 출력 매수</label>
+          <div class="stepper">
+            <button type="button" id="copies-dec" aria-label="매수 줄이기">−</button>
+            <input type="number" id="single-copies" min="1" max="50" value="1" aria-label="출력 매수" />
+            <button type="button" id="copies-inc" aria-label="매수 늘리기">+</button>
+          </div>
+        </div>
+
+        <div id="recent-wrap" class="field hidden">
+          <div class="field-label-row">
+            <label>최근 생성</label>
+            <button type="button" class="btn-ghost btn-sm" id="clear-recent-btn" style="padding: 2px 6px; font-size: 11px;">기록 지우기</button>
+          </div>
+          <div class="chip-row" id="recent-chips"></div>
+        </div>
+      </section>
+
+      <!-- Mode 2: Multi / Product + Tote Mixed / Excel -->
+      <section class="panel-section hidden" id="mode-batch">
+        <div class="section-head">
+          <h2 class="section-title">여러 개 바코드 생성</h2>
+          <div class="chip-row">
+            <button type="button" class="chip" id="batch-sample-prod">상품 예시</button>
+            <button type="button" class="chip" id="batch-sample-mix">토트+상품 예시</button>
+            <button type="button" class="chip" id="batch-clear-btn">비우기</button>
+          </div>
+        </div>
+
+        <!-- Sub-mode toggle: Unified/Excel vs Split Tote+Product -->
+        <div class="seg-control cols-2" id="batch-submode-seg">
+          <button type="button" class="seg-btn active" data-sub="unified">한 번에 입력 (엑셀·혼합)</button>
+          <button type="button" class="seg-btn" data-sub="split">토트 + 상품 나눠 입력</button>
+        </div>
+
+        <!-- Sub-mode A: Unified / Excel / Mixed -->
+        <div id="batch-unified-wrap" style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="dropzone" id="csv-dropzone">
+            <div class="dropzone-text">
+              <strong>CSV / TXT</strong> 파일 끌어다 놓기<br />
+              <span style="color: var(--ink-3); font-size: 11px;">UTF-8 · 엑셀 EUC-KR 자동 인식</span>
+            </div>
+            <label class="btn btn-sm" for="csv-file-input" style="cursor: pointer;">파일 선택</label>
+            <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt" class="hidden" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="batch-input">상품·토트 바코드 입력 (한 줄에 1개)</label>
+              <span class="field-hint">탭(엑셀) · 쉼표(,) · 코드만 가능</span>
+            </div>
+            <textarea
+              id="batch-input"
+              class="textarea mono"
+              placeholder="상품 바코드 여러 개 또는 토트+상품 바코드를 섞어서 입력하세요.&#10;엑셀 복사·붙여넣기(탭 구분)와 쉼표(,) 모두 지원합니다.&#10;&#10;예시:&#10;182-RCRT1-1-101, A구역 토트&#10;8801234567890, 생수 2L 6입&#10;8809876543210, 키친타월 4롤, 2"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="check-row" style="flex-wrap: wrap; gap: 8px;">
+            <label class="check-label">
+              <input type="checkbox" id="batch-skip-header" />
+              첫 줄 제목행 제외
+            </label>
+            <div class="chip-row">
+              <button type="button" class="btn btn-sm" id="batch-dedup-btn" title="중복 바코드 행 제거">중복 제거</button>
+              <button type="button" class="btn btn-sm" id="batch-export-csv-btn" title="현재 목록을 CSV로 저장">CSV 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-mode B: Split Tote + Product inputs -->
+        <div id="batch-split-wrap" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="batch-tote-input">토트 바코드 목록</label>
+              <span class="field-hint" id="split-tote-count">0개</span>
+            </div>
+            <textarea
+              id="batch-tote-input"
+              class="textarea compact mono"
+              placeholder="토트 바코드 한 줄씩 입력 (스캐너 연속 입력 가능)&#10;예: 182-RCRT1-1-101, A구역"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="batch-prod-input">상품 바코드 목록</label>
+              <span class="field-hint" id="split-prod-count">0개</span>
+            </div>
+            <textarea
+              id="batch-prod-input"
+              class="textarea compact mono"
+              placeholder="상품 바코드 한 줄씩 입력 (코드만 또는 코드, 상품명)&#10;예: 8801234567890, 생수 2L"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="batch-split-order">토트·상품 출력 순서</label>
+            <select id="batch-split-order" class="select" style="padding: 7px 10px; font-size: 12.5px;">
+              <option value="tote-first">토트 바코드 먼저 → 상품 바코드 순서</option>
+              <option value="interleave">토트 1개 · 상품 1개 교차 배치</option>
+              <option value="prod-first">상품 바코드 먼저 → 토트 바코드 순서</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label class="check-label">
+            <input type="checkbox" id="batch-auto-enter" checked />
+            스캐너 자동 줄바꿈 (엔터 없이 연속 스캔)
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="opt-product-badge" />
+            일반/상품 바코드에도 상단 "상품바코드" 배지 표시
+          </label>
+        </div>
+
+        <div id="batch-error-box" class="alert-box alert-warning hidden"></div>
+      </section>
+
+      <!-- Mode 3: Sequential Range Generator -->
+      <section class="panel-section hidden" id="mode-seq">
+        <div class="section-head">
+          <h2 class="section-title">연번(자동 증가) 일괄 생성</h2>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="seq-prefix">접두어 (Prefix)</label>
+            <span class="field-hint">빠른 채우기</span>
+          </div>
+          <input type="text" id="seq-prefix" class="input mono" value="182-RCRT1-1-" placeholder="예: 182-RCRT1-1-" spellcheck="false" />
+          <div class="chip-row" id="seq-prefix-chips"></div>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label for="seq-start">시작 번호</label>
+            <input type="number" id="seq-start" class="input mono" value="1" min="0" />
+          </div>
+          <div class="field">
+            <label for="seq-end">종료 번호</label>
+            <input type="number" id="seq-end" class="input mono" value="12" min="0" />
+          </div>
+          <div class="field">
+            <label for="seq-step">간격</label>
+            <input type="number" id="seq-step" class="input mono" value="1" min="1" max="100" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="seq-pad">자릿수 (0 채우기)</label>
+            <select id="seq-pad" class="select mono">
+              <option value="0">채우기 없음 (1, 2...)</option>
+              <option value="2">2자리 (01, 02...)</option>
+              <option value="3" selected>3자리 (001, 002...)</option>
+              <option value="4">4자리 (0001, 0002...)</option>
+              <option value="5">5자리 (00001...)</option>
+              <option value="6">6자리 (000001...)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="seq-suffix">접미어 (선택)</label>
+            <input type="text" id="seq-suffix" class="input mono" placeholder="예: -A" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="seq-text-tpl">추가 텍스트 템플릿 (선택)</label>
+            <span class="field-hint">{n} 번호 · {code} 코드</span>
+          </div>
+          <input type="text" id="seq-text-tpl" class="input" placeholder="예: 대전1 피킹 토트 #{n}" />
+        </div>
+
+        <div class="seq-summary" id="seq-summary-box">
+          <div class="seq-range" id="seq-range-text">182-RCRT1-1-001 → 182-RCRT1-1-012</div>
+          <div class="seq-meta">
+            <span id="seq-count-text">총 12개 생성</span>
+            <button type="button" class="btn-ghost btn-sm" id="seq-to-batch-btn" style="padding: 2px 6px; font-size: 11.5px; color: var(--accent);">여러 개 탭으로 보내기 →</button>
+          </div>
+        </div>
+        <div id="seq-error-box" class="alert-box alert-danger hidden"></div>
+      </section>
+
+      <!-- Mode 4: Tote Empty-Inventory Failure Scanner Log (Replaces Notepad!) -->
+      <section class="panel-section hidden" id="mode-fail">
+        <div class="section-head">
+          <h2 class="section-title">토트 재고비우기 실패 기록</h2>
+          <span class="match-pill" id="scanner-auto-pill">스캐너 자동 Enter ON</span>
+        </div>
+
+        <div class="alert-box alert-info" style="font-size: 12px;">
+          재고비우기 <strong>실패</strong> 토트를 스캐너로 찍으면 <strong>엔터를 누르지 않아도 자동 등록</strong>됩니다. 입력창을 클릭하지 않은 상태에서도 스캔을 자동 인식합니다.
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="fail-scan-input">실패 토트 바코드 스캔 · 입력</label>
+            <span class="field-hint">스캔 시 자동 Enter 등록</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <input
+              type="text"
+              id="fail-scan-input"
+              class="input mono scanner-input"
+              placeholder="스캐너로 토트 바코드 인식..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="btn btn-primary" id="fail-add-btn" style="flex-shrink: 0;">등록</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="fail-memo-input">실패 사유 · 메모 (선택)</label>
+            <span class="field-hint">빠른 태그 선택</span>
+          </div>
+          <div class="chip-row" id="fail-reason-chips">
+            <button type="button" class="chip active" data-reason="재고비우기 실패">재고비우기 실패</button>
+            <button type="button" class="chip" data-reason="재고 잔여">재고 잔여</button>
+            <button type="button" class="chip" data-reason="전산 오류">전산 오류</button>
+            <button type="button" class="chip" data-reason="파손·불량">파손·불량</button>
+            <button type="button" class="chip" data-reason="재확인 필요">재확인 필요</button>
+          </div>
+          <input
+            type="text"
+            id="fail-memo-input"
+            class="input"
+            value="재고비우기 실패"
+            placeholder="사유 또는 메모 입력"
+            style="margin-top: 4px;"
+          />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label class="check-label">
+            <input type="checkbox" id="fail-auto-enter" checked />
+            바코드 스캔 시 자동 Enter 등록 (엔터 불필요)
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="fail-block-dup" checked />
+            미처리 중복 스캔 자동 차단
+          </label>
+        </div>
+
+        <details class="panel-details">
+          <summary>
+            <span>메모장에서 여러 줄 한꺼번에 붙여넣기</span>
+            <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="details-body" style="gap: 8px; margin-top: 8px;">
+            <textarea id="fail-bulk-paste" class="textarea compact mono" placeholder="기존 메모장에 적어둔 토트 바코드를&#10;여러 줄 붙여넣어 일괄 등록하세요."></textarea>
+            <button type="button" class="btn btn-sm" id="fail-bulk-add-btn">일괄 등록하기</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- Paper & Print Layout Settings -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2 class="section-title">인쇄 용지 · 배치</h2>
+          <span class="field-hint" id="paper-summary-hint">프린터 자동 인식 · 1장</span>
+        </div>
+
+        <div class="alert-box alert-success" style="font-size: 11.5px; padding: 7px 10px;">
+          <strong>운송장 크기 자동 맞춤 + 빈 용지 방지</strong> — 용지 치수를 몰라도 프린터에 인식된 크기에 맞춰 바코드 1개당 정확히 1장만 출력됩니다.
+        </div>
+
+        <div class="paper-grid" id="paper-preset-grid" role="radiogroup" aria-label="인쇄 용지 프리셋">
+          <button type="button" class="paper-opt active" data-preset="auto-printer">
+            <span class="paper-opt-name">프린터 자동 맞춤</span>
+            <span class="paper-opt-desc">운송장 크기 자동 · 1장</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="waybill-100x120">
+            <span class="paper-opt-name">운송장 (표준)</span>
+            <span class="paper-opt-desc">100 × 120 mm · 1장</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="waybill-100x150">
+            <span class="paper-opt-name">운송장 (대형)</span>
+            <span class="paper-opt-desc">100 × 150 mm · 1장</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="a6-portrait">
+            <span class="paper-opt-name">A6 세로 (1장씩)</span>
+            <span class="paper-opt-desc">105 × 148 mm</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="a6-landscape">
+            <span class="paper-opt-name">A6 가로 (1장씩)</span>
+            <span class="paper-opt-desc">148 × 105 mm</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="a4-2x4">
+            <span class="paper-opt-name">A4 격자 (2×4)</span>
+            <span class="paper-opt-desc">210×297 · 8칸</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="a4-2x5">
+            <span class="paper-opt-name">A4 격자 (2×5)</span>
+            <span class="paper-opt-desc">210×297 · 10칸</span>
+          </button>
+          <button type="button" class="paper-opt" data-preset="custom">
+            <span class="paper-opt-name">직접 지정 (mm)</span>
+            <span class="paper-opt-desc">크기 · 칸수 설정</span>
+          </button>
+        </div>
+
+        <div id="custom-paper-box" class="custom-paper-box hidden">
+          <div class="row-3">
+            <div class="field">
+              <label for="custom-w">가로 (mm)</label>
+              <input type="number" id="custom-w" class="input mono" value="100" min="30" max="420" />
+            </div>
+            <div class="field">
+              <label for="custom-h">세로 (mm)</label>
+              <input type="number" id="custom-h" class="input mono" value="120" min="20" max="594" />
+            </div>
+            <div class="field">
+              <label for="custom-margin">여백 (mm)</label>
+              <input type="number" id="custom-margin" class="input mono" value="5" min="0" max="30" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="custom-cols">가로 칸수 (열)</label>
+              <input type="number" id="custom-cols" class="input mono" value="1" min="1" max="6" />
+            </div>
+            <div class="field">
+              <label for="custom-rows">세로 칸수 (행)</label>
+              <input type="number" id="custom-rows" class="input mono" value="1" min="1" max="14" />
+            </div>
+          </div>
+        </div>
+
+        <div id="cut-guide-row" class="check-row hidden">
+          <label class="check-label">
+            <input type="checkbox" id="opt-cut-guides" checked />
+            격자 절취선(점선) 표시
+          </label>
+          <span class="field-hint">A4 재단 시 편리</span>
+        </div>
+      </section>
+
+      <!-- Barcode Style Controls -->
+      <section class="panel-section">
+        <details class="panel-details" open>
+          <summary>
+            <span>바코드 크기 · 스타일</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+
+          <div class="details-body">
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="opt-height">바코드 높이</label>
+                <span class="slider-val" id="val-height">72 px</span>
+              </div>
+              <input type="range" id="opt-height" min="30" max="140" step="2" value="72" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="opt-bar-width">바코드 선 굵기</label>
+                <span class="slider-val" id="val-bar-width">2.0×</span>
+              </div>
+              <input type="range" id="opt-bar-width" min="1.2" max="3.2" step="0.1" value="2.0" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="opt-font-size">바코드 숫자 크기</label>
+                <span class="slider-val" id="val-font-size">16 px</span>
+              </div>
+              <input type="range" id="opt-font-size" min="10" max="32" step="1" value="16" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-header">
+                <label for="opt-extra-size">배지 · 추가텍스트 크기</label>
+                <span class="slider-val" id="val-extra-size">20 px</span>
+              </div>
+              <input type="range" id="opt-extra-size" min="12" max="44" step="1" value="20" />
+            </div>
+
+            <div class="field">
+              <label>추가 텍스트 위치 (규칙 미적용 시)</label>
+              <div class="seg-control" id="text-pos-seg">
+                <button type="button" class="seg-btn active" data-pos="auto">자동 (상단)</button>
+                <button type="button" class="seg-btn" data-pos="top">항상 상단</button>
+                <button type="button" class="seg-btn" data-pos="bottom">항상 하단</button>
+              </div>
+            </div>
+
+            <div class="check-row">
+              <label class="check-label">
+                <input type="checkbox" id="opt-show-value" checked />
+                바코드 하단 문자 표시
+              </label>
+              <button type="button" class="btn-ghost btn-sm" id="reset-style-btn" style="padding: 3px 7px; font-size: 11.5px;">크기 초기화</button>
+            </div>
+
+            <div class="field">
+              <label for="opt-encoding">바코드 인코딩 방식</label>
+              <select id="opt-encoding" class="select" style="padding: 7px 10px; font-size: 12.5px;">
+                <option value="AUTO" selected>CODE128 (자동 최적화 · 권장)</option>
+                <option value="B">CODE128B (영문·숫자 표준)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </section>
+    </aside>
+
+    <!-- Right Live Preview & Failure Log Stage -->
+    <section id="preview-panel" aria-label="실시간 미리보기 및 실패 기록 목록">
+      <div id="preview-toolbar">
+        <div class="preview-stats">
+          <span class="stat-pill">바코드 <strong id="stat-count">0</strong>개</span>
+          <span class="stat-pill">인쇄 <strong id="stat-pages">0</strong>장</span>
+          <span class="stat-pill hidden" id="stat-tote-pill">토트/규칙 <strong id="stat-tote">0</strong>개</span>
+          <span class="stat-pill hidden" id="stat-prod-pill">상품/일반 <strong id="stat-prod">0</strong>개</span>
+          <span class="stat-pill warn hidden" id="stat-error-pill">오류 <strong id="stat-errors">0</strong>건</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <!-- View switch visible only in Fail Log mode -->
+          <div class="zoom-group hidden" id="fail-view-switch" role="group" aria-label="실패 기록 보기 방식">
+            <button type="button" class="zoom-btn active" id="fail-view-list-btn" style="font-family: var(--font-sans);">기록 목록</button>
+            <button type="button" class="zoom-btn" id="fail-view-barcode-btn" style="font-family: var(--font-sans);">바코드 미리보기</button>
+          </div>
+
+          <div class="zoom-group" id="zoom-controls" aria-label="미리보기 확대/축소">
+            <button type="button" class="zoom-btn" id="zoom-out" title="축소">−</button>
+            <button type="button" class="zoom-btn active" id="zoom-fit" title="화면에 맞춤">맞춤</button>
+            <button type="button" class="zoom-btn" id="zoom-100" title="실제 크기(100%)">100%</button>
+            <button type="button" class="zoom-btn" id="zoom-in" title="확대">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="preview-stage">
+        <!-- Failure Log Board (shown when mode === 'fail' and view === 'list') -->
+        <div id="fail-log-board" class="hidden">
+          <div class="fail-board-header">
+            <div class="fail-board-top">
+              <div class="fail-filter-group" id="fail-filter-pills">
+                <button type="button" class="filter-pill active" data-filter="pending">미처리 (<span id="fail-cnt-pending">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="all">전체 (<span id="fail-cnt-all">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="done">해결 완료 (<span id="fail-cnt-done">0</span>)</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <label class="check-label" style="font-size: 12px;">
+                  <input type="checkbox" id="fail-today-only" />
+                  오늘 기록만
+                </label>
+                <input type="text" id="fail-search-input" class="input" placeholder="토트·메모 검색..." style="width: 190px; padding: 6px 10px; font-size: 12.5px;" />
+              </div>
+            </div>
+
+            <div class="fail-action-bar">
+              <div class="chip-row">
+                <button type="button" class="btn btn-sm" id="fail-copy-codes-btn">코드만 복사</button>
+                <button type="button" class="btn btn-sm" id="fail-copy-report-btn">보고용 복사</button>
+                <button type="button" class="btn btn-sm" id="fail-export-csv-btn">엑셀(CSV)</button>
+                <button type="button" class="btn btn-sm" id="fail-export-txt-btn">메모장(TXT)</button>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="btn btn-sm btn-primary" id="fail-to-batch-btn">여러 개 생성으로 보내기</button>
+                <button type="button" class="btn btn-sm" id="fail-clear-done-btn">완료 삭제</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" id="fail-clear-all-btn">전체 비우기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fail-list" id="fail-list-container"></div>
+        </div>
+
+        <!-- WYSIWYG Print Sheets Container (always present for @media print) -->
+        <div id="pages-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Settings Slide-Over Drawer ================= -->
+  <div id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div id="settings-drawer">
+      <div class="drawer-header">
+        <h2 id="settings-title">사이트 · 자동 배지 규칙 설정</h2>
+        <button type="button" class="btn-ghost" id="close-settings-btn" aria-label="설정 닫기" style="font-size: 18px; padding: 4px 9px;">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="field">
+          <label for="setting-site-title">사이트 제목 (상단 헤더)</label>
+          <input type="text" id="setting-site-title" class="input" placeholder="예: 대전1 바코드 생성기" />
+          <span class="field-hint">변경 즉시 저장되며 브라우저를 다시 열어도 유지됩니다.</span>
+        </div>
+
+        <div class="field" style="gap: 10px;">
+          <div class="field-label-row">
+            <label style="font-size: 13px; color: var(--ink);">자동 배지 규칙 목록</label>
+            <span class="field-hint">위 규칙부터 우선 적용</span>
+          </div>
+          <div class="alert-box alert-info" style="font-size: 11.5px;">
+            바코드 값에 지정된 문자열이 포함(또는 시작)되면 상단에 자동으로 배지를 표시하고, 입력한 추가 텍스트는 바코드 하단으로 이동합니다.
+          </div>
+          <div id="rules-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div class="rule-form-box">
+          <div class="section-head">
+            <h3 class="section-title" id="rule-form-heading">새 자동 규칙 추가</h3>
+            <button type="button" class="btn-ghost btn-sm hidden" id="rule-cancel-edit-btn">취소</button>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="rule-pattern-input">인식 문자열</label>
+              <input type="text" id="rule-pattern-input" class="input mono" placeholder="예: 182-RCRT1-" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="rule-match-select">일치 조건</label>
+              <select id="rule-match-select" class="select">
+                <option value="includes">문자열 포함</option>
+                <option value="startsWith">접두어로 시작</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="rule-badge-input">상단 배지 문구</label>
+              <input type="text" id="rule-badge-input" class="input" placeholder="예: 토트바코드" />
+            </div>
+            <div class="field">
+              <label for="rule-style-select">배지 스타일</label>
+              <select id="rule-style-select" class="select">
+                <option value="box">굵은 테두리 박스 (기본)</option>
+                <option value="solid">검정 반전 박스</option>
+                <option value="plain">굵은 일반 텍스트</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="rule-save-btn">규칙 추가</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn btn-sm" id="export-settings-btn" title="설정을 JSON 파일로 저장하여 팀원과 공유">설정 내보내기</button>
+          <label class="btn btn-sm" for="import-settings-input" style="cursor: pointer;">불러오기</label>
+          <input type="file" id="import-settings-input" accept=".json" class="hidden" />
+        </div>
+        <button type="button" class="btn btn-sm btn-danger-soft" id="reset-all-settings-btn">기본값 복원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Right Bookmark Prompt -->
+  <aside id="bookmark-prompt" class="hidden" role="dialog" aria-label="북마크 저장 안내">
+    <div id="bm-step-ask" style="display: flex; flex-direction: column; gap: 11px;">
+      <div class="bm-head">
+        <div class="bm-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="bm-copy">
+          <span class="bm-migrated-tag hidden" id="bm-migrated-tag">기존 주소에서 자동 연결됨</span>
+          <p class="bm-title">북마크에 저장하시겠습니까?</p>
+          <p class="bm-desc">즐겨찾기에 등록해 두면 다음부터 새 주소로 바로 접속할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="bm-actions">
+        <button type="button" class="btn btn-sm" id="bm-dismiss-btn">저장하지 않음</button>
+        <button type="button" class="btn btn-sm btn-primary" id="bm-save-btn">저장</button>
+      </div>
+    </div>
+
+    <div id="bm-step-guide" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="bm-head">
+        <div class="bm-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+        </div>
+        <div class="bm-copy">
+          <p class="bm-title">바로 북마크에 저장하세요</p>
+          <p class="bm-desc">브라우저 보안상 아래 단축키로 1초 만에 등록됩니다.</p>
+        </div>
+      </div>
+      <div class="bm-guide-box" id="bm-guide-text"></div>
+      <div class="bm-actions">
+        <button type="button" class="btn btn-sm" id="bm-copy-url-btn">주소 복사</button>
+        <button type="button" class="btn btn-sm btn-primary" id="bm-done-btn">저장 완료</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. ISO/IEC 15417 CODE 128 Pure-JS Zero-Dependency Encoder
+       * ========================================================================= */
+      const CODE128_PATTERNS = [
+        '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+        '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+        '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+        '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+        '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+        '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+        '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+        '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+        '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+        '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+        '114131','311141','411131','211412','211214','211232','2331112'
+      ];
+
+      function encodeCode128(text, mode = 'AUTO') {
+        if (!text || text.length === 0) return { error: '바코드 데이터가 비어 있습니다.' };
+        for (let i = 0; i < text.length; i++) {
+          const ch = text.charCodeAt(i);
+          if (ch < 32 || ch > 126) {
+            return { error: `지원하지 않는 문자('${text[i]}')가 있습니다. 영문·숫자·기호만 입력해 주세요.` };
+          }
+        }
+
+        const codes = [];
+        const n = text.length;
+
+        if (mode === 'B') {
+          codes.push(104);
+          for (let i = 0; i < n; i++) codes.push(text.charCodeAt(i) - 32);
+        } else {
+          const countDigitsFrom = (idx) => {
+            let c = 0;
+            while (idx + c < n && text.charCodeAt(idx + c) >= 48 && text.charCodeAt(idx + c) <= 57) c++;
+            return c;
+          };
+
+          const leadDigits = countDigitsFrom(0);
+          let currentSet;
+          if (leadDigits >= 4 || (leadDigits === n && leadDigits >= 2 && leadDigits % 2 === 0)) {
+            currentSet = 'C';
+            codes.push(105);
+          } else {
+            currentSet = 'B';
+            codes.push(104);
+          }
+
+          let i = 0;
+          while (i < n) {
+            if (currentSet === 'C') {
+              const d = countDigitsFrom(i);
+              if (d >= 2) {
+                codes.push(parseInt(text.slice(i, i + 2), 10));
+                i += 2;
+              } else {
+                codes.push(100);
+                currentSet = 'B';
+              }
+            } else {
+              const d = countDigitsFrom(i);
+              const atEnd = i + d === n;
+              if ((d >= 4 && !atEnd && d % 2 === 0) || (d >= 6 && !atEnd) || (d >= 4 && atEnd && d % 2 === 0)) {
+                codes.push(99);
+                currentSet = 'C';
+              } else if (d >= 5 && atEnd && d % 2 === 1) {
+                codes.push(text.charCodeAt(i) - 32);
+                i++;
+                codes.push(99);
+                currentSet = 'C';
+              } else {
+                codes.push(text.charCodeAt(i) - 32);
+                i++;
+              }
+            }
+          }
+        }
+
+        let checksum = codes[0];
+        for (let i = 1; i < codes.length; i++) checksum += codes[i] * i;
+        codes.push(checksum % 103);
+        codes.push(106);
+
+        const widths = [];
+        let totalModules = 0;
+        for (let i = 0; i < codes.length; i++) {
+          const pat = CODE128_PATTERNS[codes[i]];
+          for (let k = 0; k < pat.length; k++) {
+            const w = pat.charCodeAt(k) - 48;
+            widths.push(w);
+            totalModules += w;
+          }
+        }
+        return { widths, totalModules };
+      }
+
+      /* =========================================================================
+       * 2. Fast Single-Path SVG Barcode Builder
+       * ========================================================================= */
+      function buildBarcodeSvgMarkup(text, opts) {
+        const enc = encodeCode128(text, opts.encoding);
+        if (enc.error) return { error: enc.error };
+
+        const barW = opts.barWidth;
+        const barH = opts.height;
+        const quietModules = 10;
+        const quietPx = quietModules * barW;
+        const totalW = Math.round((enc.totalModules + quietModules * 2) * barW * 10) / 10;
+        const padTop = 4;
+        const textGap = opts.showValue ? Math.round(opts.fontSize * 0.35) : 0;
+        const textAreaH = opts.showValue ? opts.fontSize + textGap + 4 : 4;
+        const totalH = Math.round(padTop + barH + textAreaH);
+
+        let x = quietPx;
+        const pathParts = [];
+        for (let i = 0; i < enc.widths.length; i++) {
+          const w = enc.widths[i] * barW;
+          if (i % 2 === 0) {
+            pathParts.push(`M${round2(x)} ${padTop}h${round2(w)}v${barH}h${round2(-w)}z`);
+          }
+          x += w;
+        }
+
+        const textEl = opts.showValue
+          ? `<text x="${round2(totalW / 2)}" y="${round2(padTop + barH + textGap + opts.fontSize * 0.85)}" text-anchor="middle" fill="#000000" font-family="ui-monospace, Consolas, 'SFMono-Regular', monospace" font-size="${opts.fontSize}" font-weight="600" letter-spacing="0.4">${escapeXml(text)}</text>`
+          : '';
+
+        const svg = `<svg class="barcode-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${totalH}" width="${totalW}" height="${totalH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="바코드 ${escapeXml(text)}"><rect width="100%" height="100%" fill="#ffffff"/><path fill="#000000" d="${pathParts.join('')}"/>${textEl}</svg>`;
+        return { svg, width: totalW, height: totalH, enc };
+      }
+
+      function round2(n) { return Math.round(n * 100) / 100; }
+      function escapeXml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      /* =========================================================================
+       * 3. Paper Presets & Persistent State (Settings + Recent + Fail Log)
+       * ========================================================================= */
+      const STORAGE_KEY = 'dj1_barcode_studio_v31';
+      const RECENT_KEY = 'dj1_barcode_recent_v31';
+      const FAIL_LOG_KEY = 'dj1_tote_fail_log_v31';
+      const MAX_SEQ_COUNT = 500;
+      const MM_TO_PX = 96 / 25.4;
+
+      const PAPER_PRESETS = {
+        'auto-printer':    { label: '프린터 자동 맞춤', w: 100, h: 125, cols: 1, rows: 1, margin: 5, autoSize: true },
+        'waybill-100x120': { label: '운송장 표준',     w: 100, h: 120, cols: 1, rows: 1, margin: 5 },
+        'waybill-100x150': { label: '운송장 대형',     w: 100, h: 150, cols: 1, rows: 1, margin: 6 },
+        'a6-portrait':     { label: 'A6 세로',        w: 105, h: 148, cols: 1, rows: 1, margin: 7 },
+        'a6-landscape':    { label: 'A6 가로',        w: 148, h: 105, cols: 1, rows: 1, margin: 7 },
+        'a4-2x4':          { label: 'A4 격자 2×4',    w: 210, h: 297, cols: 2, rows: 4, margin: 10 },
+        'a4-2x5':          { label: 'A4 격자 2×5',    w: 210, h: 297, cols: 2, rows: 5, margin: 10 }
+      };
+
+      const PRODUCT_BADGE_RULE = {
+        id: 'virtual-product-badge',
+        pattern: '',
+        badgeText: '상품바코드',
+        badgeStyle: 'plain',
+        enabled: true
+      };
+
+      const DEFAULT_SETTINGS = {
+        siteTitle: '대전1 바코드 생성기',
+        rules: [
+          {
+            id: 'rule-tote-default',
+            pattern: '182-RCRT1-',
+            matchType: 'includes',
+            badgeText: '토트바코드',
+            badgeStyle: 'box',
+            enabled: true
+          }
+        ],
+        paperPreset: 'auto-printer',
+        paperAutoMigrated: true,
+        customPaper: { w: 100, h: 120, cols: 1, rows: 1, margin: 5 },
+        showCutGuides: true,
+        showProductBadge: false,
+        autoEnterScan: true,
+        style: {
+          height: 72,
+          barWidth: 2.0,
+          fontSize: 16,
+          extraSize: 20,
+          textPos: 'auto',
+          showValue: true,
+          encoding: 'AUTO'
+        }
+      };
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_SETTINGS);
+          const parsed = JSON.parse(raw);
+          const migratedPreset = !parsed.paperAutoMigrated && parsed.paperPreset === 'waybill-100x120'
+            ? 'auto-printer'
+            : (parsed.paperPreset || DEFAULT_SETTINGS.paperPreset);
+          return {
+            siteTitle: typeof parsed.siteTitle === 'string' && parsed.siteTitle.trim() ? parsed.siteTitle.trim() : DEFAULT_SETTINGS.siteTitle,
+            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules),
+            paperPreset: migratedPreset,
+            paperAutoMigrated: true,
+            customPaper: { ...DEFAULT_SETTINGS.customPaper, ...(parsed.customPaper || {}) },
+            showCutGuides: parsed.showCutGuides !== undefined ? !!parsed.showCutGuides : true,
+            showProductBadge: !!parsed.showProductBadge,
+            autoEnterScan: parsed.autoEnterScan !== undefined ? !!parsed.autoEnterScan : true,
+            style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) }
+          };
+        } catch {
+          return structuredClone(DEFAULT_SETTINGS);
+        }
+      }
+
+      function saveSettings() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings)); } catch {}
+      }
+
+      function loadRecent() {
+        try {
+          const raw = localStorage.getItem(RECENT_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.slice(0, 6) : [];
+        } catch { return []; }
+      }
+
+      function saveRecent(code, text) {
+        if (!code) return;
+        const clean = state.recent.filter(r => !(r.code === code && r.text === text));
+        clean.unshift({ code, text });
+        state.recent = clean.slice(0, 6);
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch {}
+        renderRecentChips();
+      }
+
+      function loadFailLogs() {
+        try {
+          const raw = localStorage.getItem(FAIL_LOG_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+
+      function saveFailLogs() {
+        try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch {}
+      }
+
+      function formatDateStr(ts) {
+        const d = new Date(ts);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatTimeStr(ts) {
+        const d = new Date(ts);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      const state = {
+        mode: 'single',         // 'single' | 'batch' | 'seq' | 'fail'
+        batchSubMode: 'unified', // 'unified' | 'split'
+        failView: 'list',       // 'list' | 'barcode'
+        failFilter: 'pending',  // 'pending' | 'all' | 'done'
+        settings: loadSettings(),
+        recent: loadRecent(),
+        failLogs: loadFailLogs(),
+        zoomMode: 'fit',
+        editingRuleId: null,
+        items: [],
+        errors: [],
+        lastHighlightedFailId: null,
+        lastHighlightType: null
+      };
+
+      /* =========================================================================
+       * 4. DOM References
+       * ========================================================================= */
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        siteTitleHeading: $('site-title-heading'),
+        dynamicPrintStyle: $('dynamic-print-style'),
+        tabBtns: document.querySelectorAll('.mode-tab'),
+        failPendingBadge: $('fail-pending-badge'),
+        modeSingle: $('mode-single'),
+        modeBatch: $('mode-batch'),
+        modeSeq: $('mode-seq'),
+        modeFail: $('mode-fail'),
+
+        openSettingsBtn: $('open-settings-btn'),
+        activeRuleCount: $('active-rule-count'),
+        headerPngBtn: $('header-png-btn'),
+        headerPrintBtn: $('header-print-btn'),
+
+        // Single mode
+        singleCode: $('single-code'),
+        singleCodeClear: $('single-code-clear'),
+        singleText: $('single-text'),
+        singleTextClear: $('single-text-clear'),
+        singleRulePill: $('single-rule-pill'),
+        singleTextPosHint: $('single-text-pos-hint'),
+        singleErrorBox: $('single-error-box'),
+        singleCopies: $('single-copies'),
+        copiesDec: $('copies-dec'),
+        copiesInc: $('copies-inc'),
+        singleSampleTote: $('single-sample-tote'),
+        singleSampleProd: $('single-sample-prod'),
+        recentWrap: $('recent-wrap'),
+        recentChips: $('recent-chips'),
+        clearRecentBtn: $('clear-recent-btn'),
+
+        // Batch mode
+        batchSubmodeSeg: $('batch-submode-seg'),
+        batchUnifiedWrap: $('batch-unified-wrap'),
+        batchSplitWrap: $('batch-split-wrap'),
+        csvDropzone: $('csv-dropzone'),
+        csvFileInput: $('csv-file-input'),
+        batchInput: $('batch-input'),
+        batchSkipHeader: $('batch-skip-header'),
+        batchSampleProd: $('batch-sample-prod'),
+        batchSampleMix: $('batch-sample-mix'),
+        batchClearBtn: $('batch-clear-btn'),
+        batchDedupBtn: $('batch-dedup-btn'),
+        batchExportCsvBtn: $('batch-export-csv-btn'),
+        batchToteInput: $('batch-tote-input'),
+        batchProdInput: $('batch-prod-input'),
+        splitToteCount: $('split-tote-count'),
+        splitProdCount: $('split-prod-count'),
+        batchSplitOrder: $('batch-split-order'),
+        batchAutoEnter: $('batch-auto-enter'),
+        optProductBadge: $('opt-product-badge'),
+        batchErrorBox: $('batch-error-box'),
+
+        // Sequential mode
+        seqPrefix: $('seq-prefix'),
+        seqPrefixChips: $('seq-prefix-chips'),
+        seqStart: $('seq-start'),
+        seqEnd: $('seq-end'),
+        seqStep: $('seq-step'),
+        seqPad: $('seq-pad'),
+        seqSuffix: $('seq-suffix'),
+        seqTextTpl: $('seq-text-tpl'),
+        seqRangeText: $('seq-range-text'),
+        seqCountText: $('seq-count-text'),
+        seqToBatchBtn: $('seq-to-batch-btn'),
+        seqErrorBox: $('seq-error-box'),
+
+        // Fail Log mode
+        scannerAutoPill: $('scanner-auto-pill'),
+        failScanInput: $('fail-scan-input'),
+        failAddBtn: $('fail-add-btn'),
+        failReasonChips: $('fail-reason-chips'),
+        failMemoInput: $('fail-memo-input'),
+        failAutoEnter: $('fail-auto-enter'),
+        failBlockDup: $('fail-block-dup'),
+        failBulkPaste: $('fail-bulk-paste'),
+        failBulkAddBtn: $('fail-bulk-add-btn'),
+        failViewSwitch: $('fail-view-switch'),
+        failViewListBtn: $('fail-view-list-btn'),
+        failViewBarcodeBtn: $('fail-view-barcode-btn'),
+        failLogBoard: $('fail-log-board'),
+        failFilterPills: $('fail-filter-pills'),
+        failCntPending: $('fail-cnt-pending'),
+        failCntAll: $('fail-cnt-all'),
+        failCntDone: $('fail-cnt-done'),
+        failTodayOnly: $('fail-today-only'),
+        failSearchInput: $('fail-search-input'),
+        failCopyCodesBtn: $('fail-copy-codes-btn'),
+        failCopyReportBtn: $('fail-copy-report-btn'),
+        failExportCsvBtn: $('fail-export-csv-btn'),
+        failExportTxtBtn: $('fail-export-txt-btn'),
+        failToBatchBtn: $('fail-to-batch-btn'),
+        failClearDoneBtn: $('fail-clear-done-btn'),
+        failClearAllBtn: $('fail-clear-all-btn'),
+        failListContainer: $('fail-list-container'),
+
+        // Paper layout
+        paperPresetGrid: $('paper-preset-grid'),
+        paperSummaryHint: $('paper-summary-hint'),
+        customPaperBox: $('custom-paper-box'),
+        customW: $('custom-w'),
+        customH: $('custom-h'),
+        customMargin: $('custom-margin'),
+        customCols: $('custom-cols'),
+        customRows: $('custom-rows'),
+        cutGuideRow: $('cut-guide-row'),
+        optCutGuides: $('opt-cut-guides'),
+
+        // Style controls
+        optHeight: $('opt-height'),
+        valHeight: $('val-height'),
+        optBarWidth: $('opt-bar-width'),
+        valBarWidth: $('val-bar-width'),
+        optFontSize: $('opt-font-size'),
+        valFontSize: $('val-font-size'),
+        optExtraSize: $('opt-extra-size'),
+        valExtraSize: $('val-extra-size'),
+        textPosSeg: $('text-pos-seg'),
+        optShowValue: $('opt-show-value'),
+        optEncoding: $('opt-encoding'),
+        resetStyleBtn: $('reset-style-btn'),
+
+        // Preview stage
+        statCount: $('stat-count'),
+        statPages: $('stat-pages'),
+        statTotePill: $('stat-tote-pill'),
+        statTote: $('stat-tote'),
+        statProdPill: $('stat-prod-pill'),
+        statProd: $('stat-prod'),
+        statErrorPill: $('stat-error-pill'),
+        statErrors: $('stat-errors'),
+        zoomControls: $('zoom-controls'),
+        zoomOut: $('zoom-out'),
+        zoomFit: $('zoom-fit'),
+        zoom100: $('zoom-100'),
+        zoomIn: $('zoom-in'),
+        previewStage: $('preview-stage'),
+        pagesContainer: $('pages-container'),
+
+        // Settings drawer
+        settingsBackdrop: $('settings-backdrop'),
+        closeSettingsBtn: $('close-settings-btn'),
+        settingSiteTitle: $('setting-site-title'),
+        rulesList: $('rules-list'),
+        ruleFormHeading: $('rule-form-heading'),
+        ruleCancelEditBtn: $('rule-cancel-edit-btn'),
+        rulePatternInput: $('rule-pattern-input'),
+        ruleMatchSelect: $('rule-match-select'),
+        ruleBadgeInput: $('rule-badge-input'),
+        ruleStyleSelect: $('rule-style-select'),
+        ruleSaveBtn: $('rule-save-btn'),
+        exportSettingsBtn: $('export-settings-btn'),
+        importSettingsInput: $('import-settings-input'),
+        resetAllSettingsBtn: $('reset-all-settings-btn'),
+        toastContainer: $('toast-container')
+      };
+
+      /* =========================================================================
+       * 5. Helpers
+       * ========================================================================= */
+      function matchRule(code) {
+        if (!code) return null;
+        for (const rule of state.settings.rules) {
+          if (!rule.enabled || !rule.pattern) continue;
+          if (rule.matchType === 'startsWith') {
+            if (code.startsWith(rule.pattern)) return rule;
+          } else if (code.includes(rule.pattern)) {
+            return rule;
+          }
+        }
+        return null;
+      }
+
+      function getCurrentPaper() {
+        const key = state.settings.paperPreset;
+        if (key === 'custom') {
+          const c = state.settings.customPaper;
+          return {
+            label: `사용자 ${c.w}×${c.h}`,
+            w: clamp(Number(c.w) || 100, 30, 420),
+            h: clamp(Number(c.h) || 120, 20, 594),
+            cols: clamp(Math.round(Number(c.cols) || 1), 1, 6),
+            rows: clamp(Math.round(Number(c.rows) || 1), 1, 14),
+            margin: clamp(Number(c.margin) || 0, 0, 30)
+          };
+        }
+        return PAPER_PRESETS[key] || PAPER_PRESETS['auto-printer'];
+      }
+
+      function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+      function showToast(msg, type = 'default') {
+        while (els.toastContainer.children.length >= 2) {
+          els.toastContainer.firstElementChild.remove();
+        }
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+        el.textContent = msg;
+        els.toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.2s, transform 0.2s';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2200);
+      }
+
+      function parseBatchLine(line) {
+        if (line.includes('\t')) return line.split('\t').map(s => s.trim());
+        const cols = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            cols.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        cols.push(cur.trim());
+        return cols;
+      }
+
+      function parseTextLinesToItems(rawText, opts = {}) {
+        const items = [];
+        const errors = [];
+        const lines = rawText.split(/\r?\n/);
+        const skipHeader = !!opts.skipHeader;
+        const encMode = state.settings.style.encoding;
+        const applyProdBadge = !!opts.applyProdBadge;
+        const sourceLabel = opts.sourceLabel || '';
+        let started = false;
+
+        lines.forEach((rawLine, idx) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          if (skipHeader && !started) { started = true; return; }
+          started = true;
+
+          const cols = parseBatchLine(line);
+          const code = (cols[0] || '').trim();
+          const text = (cols[1] || '').trim();
+          const qtyRaw = cols[2] !== undefined ? parseInt(cols[2], 10) : 1;
+          const copies = Number.isFinite(qtyRaw) && qtyRaw >= 1 ? clamp(qtyRaw, 1, 100) : 1;
+
+          if (!code) return;
+          const check = encodeCode128(code, encMode);
+          if (check.error) {
+            errors.push({ line: idx + 1, code, sourceLabel, message: check.error });
+          } else {
+            const matched = matchRule(code);
+            const rule = matched || (applyProdBadge ? PRODUCT_BADGE_RULE : null);
+            const isRuleMatched = !!matched;
+            for (let c = 0; c < copies; c++) {
+              items.push({ code, text, rule, isRuleMatched });
+            }
+          }
+        });
+
+        return { items, errors };
+      }
+
+      function getFilteredFailLogs() {
+        const q = els.failSearchInput.value.trim().toLowerCase();
+        const todayOnly = els.failTodayOnly.checked;
+        const todayStr = formatDateStr(Date.now());
+
+        return state.failLogs.filter(entry => {
+          if (state.failFilter === 'pending' && entry.resolved) return false;
+          if (state.failFilter === 'done' && !entry.resolved) return false;
+          if (todayOnly && formatDateStr(entry.createdAt) !== todayStr) return false;
+          if (q) {
+            const hay = `${entry.code} ${entry.memo || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      /* =========================================================================
+       * 6. Data Collection per Active Mode
+       * ========================================================================= */
+      function collectItems() {
+        let items = [];
+        let errors = [];
+        const encMode = state.settings.style.encoding;
+
+        if (state.mode === 'single') {
+          const code = els.singleCode.value.trim();
+          const text = els.singleText.value.trim();
+          const copies = clamp(parseInt(els.singleCopies.value, 10) || 1, 1, 50);
+
+          els.singleCodeClear.classList.toggle('hidden', !els.singleCode.value);
+          els.singleTextClear.classList.toggle('hidden', !els.singleText.value);
+
+          const rule = matchRule(code);
+          if (rule) {
+            els.singleRulePill.textContent = `규칙 적용: ${rule.badgeText}`;
+            els.singleRulePill.classList.remove('hidden');
+            els.singleTextPosHint.textContent = '배지 규칙에 따라 바코드 하단에 표시';
+          } else {
+            els.singleRulePill.classList.add('hidden');
+            els.singleTextPosHint.textContent =
+              state.settings.style.textPos === 'bottom' ? '바코드 하단에 표시' : '바코드 상단에 표시';
+          }
+
+          if (!code) {
+            els.singleErrorBox.classList.add('hidden');
+          } else {
+            const check = encodeCode128(code, encMode);
+            if (check.error) {
+              errors.push({ line: 1, code, message: check.error });
+              els.singleErrorBox.textContent = check.error;
+              els.singleErrorBox.classList.remove('hidden');
+            } else {
+              els.singleErrorBox.classList.add('hidden');
+              for (let c = 0; c < copies; c++) {
+                items.push({ code, text, rule, isRuleMatched: !!rule });
+              }
+            }
+          }
+        } else if (state.mode === 'batch') {
+          const applyProdBadge = state.settings.showProductBadge;
+          if (state.batchSubMode === 'unified') {
+            const res = parseTextLinesToItems(els.batchInput.value, {
+              skipHeader: els.batchSkipHeader.checked,
+              applyProdBadge
+            });
+            items = res.items;
+            errors = res.errors;
+          } else {
+            const toteRes = parseTextLinesToItems(els.batchToteInput.value, {
+              applyProdBadge: false,
+              sourceLabel: '토트 '
+            });
+            const prodRes = parseTextLinesToItems(els.batchProdInput.value, {
+              applyProdBadge,
+              sourceLabel: '상품 '
+            });
+            els.splitToteCount.textContent = `${toteRes.items.length}개`;
+            els.splitProdCount.textContent = `${prodRes.items.length}개`;
+
+            const order = els.batchSplitOrder.value;
+            if (order === 'prod-first') {
+              items = [...prodRes.items, ...toteRes.items];
+            } else if (order === 'interleave') {
+              const maxLen = Math.max(toteRes.items.length, prodRes.items.length);
+              for (let i = 0; i < maxLen; i++) {
+                if (toteRes.items[i]) items.push(toteRes.items[i]);
+                if (prodRes.items[i]) items.push(prodRes.items[i]);
+              }
+            } else {
+              items = [...toteRes.items, ...prodRes.items];
+            }
+            errors = [...toteRes.errors, ...prodRes.errors];
+          }
+
+          if (errors.length > 0) {
+            const previewErrs = errors.slice(0, 4).map(e => `${e.sourceLabel || ''}${e.line}행("${e.code}"): ${e.message}`).join('\n');
+            const more = errors.length > 4 ? `\n외 ${errors.length - 4}건 더 있음` : '';
+            els.batchErrorBox.style.whiteSpace = 'pre-line';
+            els.batchErrorBox.textContent = `인코딩 불가 항목 ${errors.length}건 제외됨:\n${previewErrs}${more}`;
+            els.batchErrorBox.classList.remove('hidden');
+          } else {
+            els.batchErrorBox.classList.add('hidden');
+          }
+        } else if (state.mode === 'seq') {
+          const prefix = els.seqPrefix.value;
+          const suffix = els.seqSuffix.value;
+          const start = parseInt(els.seqStart.value, 10);
+          const end = parseInt(els.seqEnd.value, 10);
+          const step = Math.max(1, parseInt(els.seqStep.value, 10) || 1);
+          const pad = clamp(parseInt(els.seqPad.value, 10) || 0, 0, 10);
+          const tpl = els.seqTextTpl.value.trim();
+
+          if (!Number.isFinite(start) || !Number.isFinite(end)) {
+            els.seqRangeText.textContent = '시작·종료 번호를 입력하세요';
+            els.seqCountText.textContent = '0개';
+            els.seqErrorBox.classList.add('hidden');
+          } else if (start > end) {
+            els.seqRangeText.textContent = '범위 오류';
+            els.seqCountText.textContent = '0개';
+            els.seqErrorBox.textContent = '시작 번호는 종료 번호보다 작거나 같아야 합니다.';
+            els.seqErrorBox.classList.remove('hidden');
+          } else {
+            const rawCount = Math.floor((end - start) / step) + 1;
+            const capped = rawCount > MAX_SEQ_COUNT;
+            const actualCount = Math.min(rawCount, MAX_SEQ_COUNT);
+
+            const formatNum = (num) => pad > 0 ? String(num).padStart(pad, '0') : String(num);
+            const firstCode = `${prefix}${formatNum(start)}${suffix}`;
+            const lastNum = start + (actualCount - 1) * step;
+            const lastCode = `${prefix}${formatNum(lastNum)}${suffix}`;
+
+            els.seqRangeText.textContent = actualCount === 1 ? firstCode : `${firstCode} → ${lastCode}`;
+            els.seqCountText.textContent = capped
+              ? `최대 ${MAX_SEQ_COUNT}개까지만 한 번에 생성됩니다 (요청 ${rawCount}개)`
+              : `총 ${actualCount}개 생성`;
+
+            const testCheck = encodeCode128(firstCode, encMode);
+            if (testCheck.error) {
+              errors.push({ line: 1, code: firstCode, message: testCheck.error });
+              els.seqErrorBox.textContent = testCheck.error;
+              els.seqErrorBox.classList.remove('hidden');
+            } else {
+              els.seqErrorBox.classList.add('hidden');
+              for (let i = 0; i < actualCount; i++) {
+                const nStr = formatNum(start + i * step);
+                const code = `${prefix}${nStr}${suffix}`;
+                const text = tpl ? tpl.replace(/\{n\}/g, nStr).replace(/\{code\}/g, code) : '';
+                const rule = matchRule(code);
+                items.push({ code, text, rule, isRuleMatched: !!rule });
+              }
+            }
+          }
+        } else if (state.mode === 'fail') {
+          const filtered = getFilteredFailLogs();
+          filtered.forEach((entry, idx) => {
+            const check = encodeCode128(entry.code, encMode);
+            if (check.error) {
+              errors.push({ line: idx + 1, code: entry.code, message: check.error });
+            } else {
+              const rule = matchRule(entry.code);
+              items.push({
+                code: entry.code,
+                text: entry.memo || '',
+                rule,
+                isRuleMatched: !!rule
+              });
+            }
+          });
+        }
+
+        state.items = items;
+        state.errors = errors;
+      }
+
+      /* =========================================================================
+       * 7. Dynamic @page CSS & WYSIWYG Paper Sheet Renderer
+       * ========================================================================= */
+      function updateDynamicPrintStyle(paper) {
+        if (paper.autoSize) {
+          els.dynamicPrintStyle.textContent = `
+            @media print {
+              @page {
+                size: auto;
+                margin: 0;
+              }
+              .print-sheet.auto-fit-print {
+                width: 100% !important;
+                height: 97vh !important;
+                max-width: 100vw !important;
+                max-height: 97vh !important;
+                padding: 3.5vh 4vw !important;
+              }
+              .print-sheet.auto-fit-print .label-cell {
+                padding: 0 !important;
+              }
+              .print-sheet.auto-fit-print .label-inner {
+                width: 100% !important;
+                height: 100% !important;
+                gap: min(2.8vh, 10px) !important;
+              }
+              .print-sheet.auto-fit-print .barcode-svg-wrap {
+                width: 100% !important;
+                flex: 0 1 auto !important;
+              }
+              .print-sheet.auto-fit-print .barcode-svg {
+                width: 92vw !important;
+                max-width: 92vw !important;
+                max-height: 58vh !important;
+                height: auto !important;
+              }
+              .print-sheet.auto-fit-print .label-badge {
+                font-size: clamp(11px, min(6.2vw, 6.2vh), 34px) !important;
+              }
+              .print-sheet.auto-fit-print .label-badge.style-box {
+                border-width: clamp(2px, 0.7vw, 3.5px) !important;
+                padding: clamp(2px, 1vh, 6px) clamp(8px, 4vw, 18px) !important;
+              }
+              .print-sheet.auto-fit-print .label-badge.style-solid {
+                padding: clamp(3px, 1vh, 7px) clamp(8px, 4vw, 18px) !important;
+              }
+              .print-sheet.auto-fit-print .label-extra-text {
+                font-size: clamp(11px, min(5.2vw, 5.2vh), 28px) !important;
+              }
+            }
+          `;
+        } else {
+          els.dynamicPrintStyle.textContent = `
+            @media print {
+              @page {
+                size: ${paper.w}mm ${paper.h}mm;
+                margin: 0;
+              }
+            }
+          `;
+        }
+      }
+
+      function computeSheetScale(paper) {
+        const sheetPxW = paper.w * MM_TO_PX;
+        if (state.zoomMode !== 'fit') return Number(state.zoomMode) || 1;
+        const availW = Math.max(260, els.previewStage.clientWidth - 48);
+        const fitScale = Math.min(1, availW / sheetPxW);
+        if (sheetPxW < 420 && availW > 540) return Math.min(1.18, availW / sheetPxW);
+        return Math.max(0.32, round2(fitScale));
+      }
+
+      function renderLabelCell(item, paper, style) {
+        const cell = document.createElement('div');
+        cell.className = 'label-cell';
+
+        const isCompact = paper.h <= 60 || paper.rows >= 6 || paper.cols >= 3;
+        cell.style.padding = isCompact ? '2mm 2.5mm' : '3.5mm';
+
+        const inner = document.createElement('div');
+        inner.className = 'label-inner';
+        inner.style.gap = isCompact ? '3px' : '6px';
+
+        const extraPx = isCompact ? Math.min(style.extraSize, 14) : style.extraSize;
+        const barH = isCompact ? Math.min(style.height, 44) : style.height;
+        const fontPx = isCompact ? Math.min(style.fontSize, 12) : style.fontSize;
+
+        let topEl = null;
+        let bottomEl = null;
+
+        if (item.rule) {
+          topEl = document.createElement('div');
+          topEl.className = `label-badge style-${item.rule.badgeStyle || 'box'}`;
+          topEl.style.fontSize = `${extraPx}px`;
+          if (isCompact && item.rule.badgeStyle === 'box') {
+            topEl.style.borderWidth = '2px';
+            topEl.style.padding = '2px 8px';
+          }
+          topEl.textContent = item.rule.badgeText;
+
+          if (item.text) {
+            bottomEl = document.createElement('div');
+            bottomEl.className = 'label-extra-text';
+            bottomEl.style.fontSize = `${Math.max(11, Math.round(extraPx * 0.85))}px`;
+            bottomEl.textContent = item.text;
+          }
+        } else if (item.text) {
+          const textEl = document.createElement('div');
+          textEl.className = 'label-extra-text';
+          textEl.style.fontSize = `${extraPx}px`;
+          textEl.textContent = item.text;
+          if (style.textPos === 'bottom') bottomEl = textEl;
+          else topEl = textEl;
+        }
+
+        const svgRes = buildBarcodeSvgMarkup(item.code, {
+          height: barH,
+          barWidth: style.barWidth,
+          fontSize: fontPx,
+          showValue: style.showValue,
+          encoding: style.encoding
+        });
+
+        const svgWrap = document.createElement('div');
+        svgWrap.className = 'barcode-svg-wrap';
+        svgWrap.innerHTML = svgRes.svg;
+
+        if (topEl) inner.appendChild(topEl);
+        inner.appendChild(svgWrap);
+        if (bottomEl) inner.appendChild(bottomEl);
+        cell.appendChild(inner);
+
+        const actions = document.createElement('div');
+        actions.className = 'label-actions';
+        actions.innerHTML = `
+          <button type="button" class="label-act-btn" data-act="png" title="이 바코드만 PNG 저장">PNG</button>
+          <button type="button" class="label-act-btn" data-act="svg" title="SVG 벡터 저장">SVG</button>
+          <button type="button" class="label-act-btn" data-act="copy" title="바코드 값 복사">복사</button>
+        `;
+        actions.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-act]');
+          if (!btn) return;
+          if (btn.dataset.act === 'png') exportSingleLabelPng(item);
+          else if (btn.dataset.act === 'svg') exportSingleLabelSvg(item);
+          else if (btn.dataset.act === 'copy') copyToClipboard(item.code);
+        });
+        cell.appendChild(actions);
+
+        return cell;
+      }
+
+      /* =========================================================================
+       * 8. Tote Failure Log Renderer & Operations
+       * ========================================================================= */
+      function updateFailCounts() {
+        const total = state.failLogs.length;
+        const pending = state.failLogs.filter(x => !x.resolved).length;
+        const done = total - pending;
+
+        els.failCntPending.textContent = String(pending);
+        els.failCntAll.textContent = String(total);
+        els.failCntDone.textContent = String(done);
+        els.failPendingBadge.textContent = String(pending);
+        els.failPendingBadge.classList.toggle('hidden', pending === 0);
+      }
+
+      function addFailLogItem(rawCode, rawMemo) {
+        const code = String(rawCode || '').trim();
+        const memo = String(rawMemo || '').trim();
+        if (!code) {
+          showToast('토트 바코드를 입력하거나 스캔해 주세요.', 'error');
+          return false;
+        }
+
+        if (els.failBlockDup.checked) {
+          const existing = state.failLogs.find(x => !x.resolved && x.code === code);
+          if (existing) {
+            state.lastHighlightedFailId = existing.id;
+            state.lastHighlightType = 'dup';
+            showToast(`이미 미처리 목록에 등록된 토트입니다 (${code})`, 'warn');
+            renderPreview();
+            return false;
+          }
+        }
+
+        const entry = {
+          id: 'fail-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          code,
+          memo: memo || '재고비우기 실패',
+          resolved: false,
+          createdAt: Date.now()
+        };
+        state.failLogs.unshift(entry);
+        state.lastHighlightedFailId = entry.id;
+        state.lastHighlightType = 'new';
+        saveFailLogs();
+        renderPreview();
+        showToast(`실패 토트 등록됨: ${code}`);
+        return true;
+      }
+
+      function renderFailLogBoard() {
+        updateFailCounts();
+
+        els.failFilterPills.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.failFilter);
+        });
+
+        const list = els.failListContainer;
+        list.innerHTML = '';
+
+        const filtered = getFilteredFailLogs();
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.style.margin = '12px auto';
+          empty.innerHTML = `
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <h2>${state.failLogs.length === 0 ? '등록된 재고비우기 실패 토트가 없습니다' : '조건에 맞는 기록이 없습니다'}</h2>
+            <p>왼쪽 입력창에 실패한 토트 바코드를 스캐너로 찍고 <strong>Enter</strong>를 누르면<br/>시간·사유와 함께 자동 저장됩니다.</p>
+          `;
+          list.appendChild(empty);
+          return;
+        }
+
+        const todayStr = formatDateStr(Date.now());
+        const frag = document.createDocumentFragment();
+
+        filtered.forEach(entry => {
+          const row = document.createElement('div');
+          row.className = 'fail-row' + (entry.resolved ? ' resolved' : '');
+          if (entry.id === state.lastHighlightedFailId) {
+            row.classList.add(state.lastHighlightType === 'dup' ? 'flash-dup' : 'flash-new');
+          }
+
+          const dStr = formatDateStr(entry.createdAt);
+          const tStr = formatTimeStr(entry.createdAt);
+          const timeDisplay = dStr === todayStr ? `오늘 ${tStr}` : `${dStr} ${tStr}`;
+          const matched = matchRule(entry.code);
+
+          row.innerHTML = `
+            <input type="checkbox" class="fail-check" data-fail-toggle="${escapeXml(entry.id)}" ${entry.resolved ? 'checked' : ''} aria-label="해결 완료 표시" style="width: 17px; height: 17px; accent-color: var(--success); cursor: pointer;" />
+            <div class="fail-code-cell">
+              <div class="fail-code-line">
+                <span class="fail-code-text">${escapeXml(entry.code)}</span>
+                <span class="status-chip ${entry.resolved ? 'done' : 'pending'}">${entry.resolved ? '해결 완료' : '미처리'}</span>
+                ${matched ? `<span class="chip" style="padding: 1px 6px; font-size: 10.5px;">${escapeXml(matched.badgeText)}</span>` : ''}
+              </div>
+              <span class="fail-time">${escapeXml(timeDisplay)}</span>
+            </div>
+            <input type="text" class="fail-memo-input" data-fail-memo="${escapeXml(entry.id)}" value="${escapeXml(entry.memo || '')}" placeholder="사유·메모 입력" />
+            <div class="fail-row-actions">
+              <button type="button" class="btn btn-sm" data-fail-print="${escapeXml(entry.id)}" title="이 토트 바코드만 단일 생성으로 열어 인쇄">인쇄</button>
+              <button type="button" class="btn btn-sm" data-fail-copy="${escapeXml(entry.id)}" title="토트 바코드 복사">복사</button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-fail-del="${escapeXml(entry.id)}" title="기록 삭제">삭제</button>
+            </div>
+          `;
+          frag.appendChild(row);
+        });
+
+        list.appendChild(frag);
+        // Clear highlight state after rendering once
+        state.lastHighlightedFailId = null;
+      }
+
+      /* =========================================================================
+       * 9. Main Preview Renderer
+       * ========================================================================= */
+      function renderPreview() {
+        collectItems();
+        updateFailCounts();
+
+        const paper = getCurrentPaper();
+        const style = state.settings.style;
+        updateDynamicPrintStyle(paper);
+
+        const perPage = paper.cols * paper.rows;
+        const totalItems = state.items.length;
+        const totalPages = totalItems > 0 ? Math.ceil(totalItems / perPage) : 0;
+        const toteCount = state.items.filter(it => it.isRuleMatched).length;
+        const prodCount = totalItems - toteCount;
+
+        els.statCount.textContent = String(totalItems);
+        els.statPages.textContent = String(totalPages);
+        els.statTote.textContent = String(toteCount);
+        els.statTotePill.classList.toggle('hidden', toteCount === 0);
+        els.statProd.textContent = String(prodCount);
+        els.statProdPill.classList.toggle('hidden', prodCount === 0);
+        els.statErrors.textContent = String(state.errors.length);
+        els.statErrorPill.classList.toggle('hidden', state.errors.length === 0);
+
+        els.headerPrintBtn.disabled = totalItems === 0;
+        els.headerPngBtn.disabled = totalItems === 0;
+
+        els.paperSummaryHint.textContent = paper.autoSize
+          ? '프린터 용지 자동 인식 · 1장 맞춤'
+          : (perPage > 1
+            ? `${paper.w}×${paper.h}mm · ${paper.cols}×${paper.rows} (${perPage}칸)`
+            : `${paper.w}×${paper.h}mm · 1장씩`);
+
+        els.cutGuideRow.classList.toggle('hidden', perPage <= 1);
+
+        // Toggle Fail Log board vs Barcode sheets
+        const isFailListView = state.mode === 'fail' && state.failView === 'list';
+        els.failViewSwitch.classList.toggle('hidden', state.mode !== 'fail');
+        els.failViewListBtn.classList.toggle('active', state.failView === 'list');
+        els.failViewBarcodeBtn.classList.toggle('active', state.failView === 'barcode');
+        els.failLogBoard.classList.toggle('hidden', !isFailListView);
+        els.pagesContainer.classList.toggle('hidden', isFailListView);
+        els.zoomControls.classList.toggle('hidden', isFailListView);
+
+        if (state.mode === 'fail') {
+          renderFailLogBoard();
+        }
+
+        // Always render sheets into #pages-container so Ctrl+P / Print works instantaneously
+        const container = els.pagesContainer;
+        container.innerHTML = '';
+
+        if (totalItems === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" />
+              </svg>
+            </div>
+            <h2>바코드 데이터를 입력해 주세요</h2>
+            <p>왼쪽 입력창에 상품·토트 바코드를 입력하면<br/>선택한 용지(<strong>${escapeXml(paper.label)}</strong>) 규격대로 1장씩 정확히 미리보기됩니다.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="empty-try-tote">토트바코드 예시</button>
+              <button type="button" class="btn btn-sm" id="empty-try-mix">토트+상품 여러 개 예시</button>
+            </div>
+          `;
+          container.appendChild(empty);
+          empty.querySelector('#empty-try-tote').addEventListener('click', () => {
+            switchMode('single');
+            els.singleCode.value = '182-RCRT1-1-111';
+            els.singleText.value = '대전1 A구역 토트';
+            renderPreview();
+            els.singleCode.focus();
+          });
+          empty.querySelector('#empty-try-mix').addEventListener('click', () => {
+            switchMode('batch');
+            loadBatchMixSample();
+          });
+          return;
+        }
+
+        const scale = computeSheetScale(paper);
+        const sheetPxW = paper.w * MM_TO_PX;
+        const sheetPxH = paper.h * MM_TO_PX;
+        const scaledW = Math.round(sheetPxW * scale);
+        const scaledH = Math.round(sheetPxH * scale);
+        const showCut = perPage > 1 && state.settings.showCutGuides;
+
+        const frag = document.createDocumentFragment();
+
+        for (let p = 0; p < totalPages; p++) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'sheet-wrapper';
+
+          const scaleBox = document.createElement('div');
+          scaleBox.className = 'sheet-scale-box';
+          scaleBox.style.width = `${scaledW}px`;
+          scaleBox.style.height = `${scaledH}px`;
+
+          const sheet = document.createElement('div');
+          sheet.className = 'print-sheet' + (showCut ? ' show-cut-guides' : '') + (paper.autoSize ? ' auto-fit-print' : '');
+          sheet.style.width = `${paper.w}mm`;
+          sheet.style.height = `${paper.h}mm`;
+          sheet.style.padding = `${paper.margin}mm`;
+          sheet.style.gridTemplateColumns = `repeat(${paper.cols}, minmax(0, 1fr))`;
+          sheet.style.gridTemplateRows = `repeat(${paper.rows}, minmax(0, 1fr))`;
+          sheet.style.transform = `scale(${scale})`;
+
+          const startIdx = p * perPage;
+          for (let slot = 0; slot < perPage; slot++) {
+            const item = state.items[startIdx + slot];
+            if (item) {
+              sheet.appendChild(renderLabelCell(item, paper, style));
+            } else if (showCut) {
+              const blank = document.createElement('div');
+              blank.className = 'label-cell empty-cell';
+              sheet.appendChild(blank);
+            }
+          }
+
+          scaleBox.appendChild(sheet);
+          wrapper.appendChild(scaleBox);
+
+          const meta = document.createElement('div');
+          meta.className = 'sheet-meta';
+          meta.textContent = paper.autoSize
+            ? `${p + 1} / ${totalPages} 장 · 프린터 자동 맞춤 (인쇄 시 운송장 크기에 자동 조정)`
+            : `${p + 1} / ${totalPages} 장 · ${paper.label} (${paper.w}×${paper.h}mm)`;
+          wrapper.appendChild(meta);
+
+          frag.appendChild(wrapper);
+        }
+
+        container.appendChild(frag);
+      }
+
+      /* =========================================================================
+       * 10. High-DPI Pure-Canvas PNG & Vector SVG Exporters
+       * ========================================================================= */
+      function measureLabelCanvasLayout(item, style) {
+        const enc = encodeCode128(item.code, style.encoding);
+        if (enc.error) return null;
+
+        const padX = 28;
+        const padY = 24;
+        const quietModules = 10;
+        const barW = style.barWidth;
+        const barH = style.height;
+        const barcodeW = Math.ceil((enc.totalModules + quietModules * 2) * barW);
+        const valueH = style.showValue ? Math.ceil(style.fontSize * 1.45) : 0;
+
+        let topType = null, topText = '', topStyle = 'plain', bottomText = '';
+        if (item.rule) {
+          topType = 'badge';
+          topText = item.rule.badgeText;
+          topStyle = item.rule.badgeStyle || 'box';
+          bottomText = item.text || '';
+        } else if (item.text) {
+          if (style.textPos === 'bottom') bottomText = item.text;
+          else { topType = 'text'; topText = item.text; }
+        }
+
+        const probe = document.createElement('canvas').getContext('2d');
+        const sansFont = `'Pretendard', -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif`;
+        const monoFont = `ui-monospace, Consolas, 'SFMono-Regular', monospace`;
+
+        let topH = 0, topW = 0;
+        if (topText) {
+          probe.font = `800 ${style.extraSize}px ${sansFont}`;
+          const m = probe.measureText(topText);
+          if (topType === 'badge' && (topStyle === 'box' || topStyle === 'solid')) {
+            topW = Math.ceil(m.width) + 38;
+            topH = Math.ceil(style.extraSize * 1.35) + 16;
+          } else {
+            topW = Math.ceil(m.width) + 8;
+            topH = Math.ceil(style.extraSize * 1.35);
+          }
+        }
+
+        let bottomH = 0, bottomW = 0;
+        if (bottomText) {
+          const bSize = topType === 'badge' ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
+          probe.font = `700 ${bSize}px ${sansFont}`;
+          bottomW = Math.ceil(probe.measureText(bottomText).width) + 8;
+          bottomH = Math.ceil(bSize * 1.35);
+        }
+
+        let valueW = 0;
+        if (style.showValue) {
+          probe.font = `600 ${style.fontSize}px ${monoFont}`;
+          valueW = Math.ceil(probe.measureText(item.code).width) + 20;
+        }
+
+        const gap = 10;
+        const innerW = Math.max(barcodeW, topW, bottomW, valueW, 180);
+        const totalW = innerW + padX * 2;
+        const totalH = padY * 2 + (topH ? topH + gap : 0) + barH + valueH + (bottomH ? gap + bottomH : 0);
+
+        return {
+          enc, quietModules, barW, barH, barcodeW, valueH,
+          topType, topText, topStyle, topW, topH,
+          bottomText, bottomW, bottomH,
+          padX, padY, gap, totalW, totalH, sansFont, monoFont
+        };
+      }
+
+      function drawLabelOnCanvas(ctx, item, style, offsetX, offsetY, boxW) {
+        const L = measureLabelCanvasLayout(item, style);
+        if (!L) return 0;
+
+        const cx = offsetX + boxW / 2;
+        let y = offsetY + L.padY;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (L.topText) {
+          ctx.font = `800 ${style.extraSize}px ${L.sansFont}`;
+          if (L.topType === 'badge' && L.topStyle === 'box') {
+            const bx = cx - L.topW / 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            drawRoundRect(ctx, bx, y, L.topW, L.topH, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#000000';
+            ctx.fillText(L.topText, cx, y + L.topH / 2 + 1);
+          } else if (L.topType === 'badge' && L.topStyle === 'solid') {
+            const bx = cx - L.topW / 2;
+            ctx.fillStyle = '#000000';
+            drawRoundRect(ctx, bx, y, L.topW, L.topH, 7);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(L.topText, cx, y + L.topH / 2 + 1);
+          } else {
+            ctx.fillStyle = '#000000';
+            ctx.fillText(L.topText, cx, y + L.topH / 2);
+          }
+          y += L.topH + L.gap;
+        }
+
+        let bx = cx - L.barcodeW / 2 + L.quietModules * L.barW;
+        ctx.fillStyle = '#000000';
+        for (let i = 0; i < L.enc.widths.length; i++) {
+          const w = L.enc.widths[i] * L.barW;
+          if (i % 2 === 0) ctx.fillRect(Math.floor(bx), Math.floor(y), Math.ceil(w), L.barH);
+          bx += w;
+        }
+        y += L.barH;
+
+        if (style.showValue) {
+          ctx.font = `600 ${style.fontSize}px ${L.monoFont}`;
+          ctx.fillStyle = '#000000';
+          ctx.fillText(item.code, cx, y + L.valueH * 0.62);
+          y += L.valueH;
+        }
+
+        if (L.bottomText) {
+          y += L.gap;
+          const bSize = L.topType === 'badge' ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
+          ctx.font = `700 ${bSize}px ${L.sansFont}`;
+          ctx.fillStyle = '#000000';
+          ctx.fillText(L.bottomText, cx, y + L.bottomH / 2);
+        }
+
+        ctx.restore();
+        return L.totalH;
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function sanitizeFilename(s) { return String(s).replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 60) || 'barcode'; }
+      function triggerDownload(href, filename) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function exportSingleLabelPng(item) {
+        const style = state.settings.style;
+        const L = measureLabelCanvasLayout(item, style);
+        if (!L) return;
+        const dpr = 3;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(L.totalW * dpr);
+        canvas.height = Math.ceil(L.totalH * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, L.totalW, L.totalH);
+        drawLabelOnCanvas(ctx, item, style, 0, 0, L.totalW);
+        triggerDownload(canvas.toDataURL('image/png'), `barcode_${sanitizeFilename(item.code)}.png`);
+        showToast(`PNG 저장 완료 (${item.code})`);
+      }
+
+      function exportSingleLabelSvg(item) {
+        const res = buildBarcodeSvgMarkup(item.code, state.settings.style);
+        if (res.error) return;
+        const url = URL.createObjectURL(new Blob([res.svg], { type: 'image/svg+xml;charset=utf-8' }));
+        triggerDownload(url, `barcode_${sanitizeFilename(item.code)}.svg`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`SVG 저장 완료 (${item.code})`);
+      }
+
+      function exportAllPng() {
+        if (state.items.length === 0) return;
+        if (state.items.length === 1) { exportSingleLabelPng(state.items[0]); return; }
+
+        const style = state.settings.style;
+        const layouts = state.items.map(item => ({ item, L: measureLabelCanvasLayout(item, style) })).filter(x => x.L);
+        const maxW = Math.max(...layouts.map(x => x.L.totalW));
+        const dpr = 2;
+        const MAX_CANVAS_H = 14000 / dpr;
+
+        const chunks = [];
+        let curChunk = [], curH = 0;
+        for (const entry of layouts) {
+          const h = entry.L.totalH;
+          if (curChunk.length > 0 && curH + h > MAX_CANVAS_H) {
+            chunks.push({ entries: curChunk, totalH: curH });
+            curChunk = [entry];
+            curH = h;
+          } else {
+            curChunk.push(entry);
+            curH += h;
+          }
+        }
+        if (curChunk.length > 0) chunks.push({ entries: curChunk, totalH: curH });
+
+        chunks.forEach((chunk, idx) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(maxW * dpr);
+          canvas.height = Math.ceil(chunk.totalH * dpr);
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, maxW, chunk.totalH);
+
+          let y = 0;
+          chunk.entries.forEach((entry, i) => {
+            if (i > 0) {
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([6, 6]);
+              ctx.beginPath();
+              ctx.moveTo(16, y);
+              ctx.lineTo(maxW - 16, y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            drawLabelOnCanvas(ctx, entry.item, style, 0, y, maxW);
+            y += entry.L.totalH;
+          });
+
+          const suffix = chunks.length > 1 ? `_part${idx + 1}` : '';
+          triggerDownload(canvas.toDataURL('image/png'), `barcodes_${state.items.length}ea${suffix}.png`);
+        });
+
+        showToast(chunks.length > 1 ? `고해상도 PNG ${chunks.length}장으로 분할 저장 완료` : `전체 ${state.items.length}개 바코드 PNG 저장 완료`);
+      }
+
+      async function copyToClipboard(text, msg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(msg || `복사됨: ${text}`);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(msg || `복사됨: ${text}`);
+        }
+      }
+
+      /* =========================================================================
+       * 11. UI Synchronization & Mode Switching
+       * ========================================================================= */
+      function switchMode(mode) {
+        state.mode = mode;
+        els.tabBtns.forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        els.modeSingle.classList.toggle('hidden', mode !== 'single');
+        els.modeBatch.classList.toggle('hidden', mode !== 'batch');
+        els.modeSeq.classList.toggle('hidden', mode !== 'seq');
+        els.modeFail.classList.toggle('hidden', mode !== 'fail');
+
+        renderPreview();
+
+        if (mode === 'fail') {
+          setTimeout(() => els.failScanInput.focus(), 40);
+        }
+      }
+
+      function switchBatchSubMode(sub) {
+        state.batchSubMode = sub;
+        els.batchSubmodeSeg.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.sub === sub);
+        });
+        els.batchUnifiedWrap.classList.toggle('hidden', sub !== 'unified');
+        els.batchSplitWrap.classList.toggle('hidden', sub !== 'split');
+        renderPreview();
+      }
+
+      function syncSettingsToUI() {
+        const s = state.settings;
+        document.title = s.siteTitle;
+        els.siteTitleHeading.textContent = s.siteTitle;
+        els.settingSiteTitle.value = s.siteTitle;
+        els.activeRuleCount.textContent = String(s.rules.filter(r => r.enabled).length);
+
+        els.paperPresetGrid.querySelectorAll('.paper-opt').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === s.paperPreset);
+        });
+        els.customPaperBox.classList.toggle('hidden', s.paperPreset !== 'custom');
+        els.customW.value = s.customPaper.w;
+        els.customH.value = s.customPaper.h;
+        els.customMargin.value = s.customPaper.margin;
+        els.customCols.value = s.customPaper.cols;
+        els.customRows.value = s.customPaper.rows;
+        els.optCutGuides.checked = s.showCutGuides;
+        els.optProductBadge.checked = s.showProductBadge;
+        els.batchAutoEnter.checked = s.autoEnterScan;
+        els.failAutoEnter.checked = s.autoEnterScan;
+        els.scannerAutoPill.textContent = s.autoEnterScan ? '스캐너 자동 Enter ON' : '수동 Enter 모드';
+        els.scannerAutoPill.classList.toggle('hidden', !s.autoEnterScan);
+
+        els.optHeight.value = s.style.height;
+        els.valHeight.textContent = `${s.style.height} px`;
+        els.optBarWidth.value = s.style.barWidth;
+        els.valBarWidth.textContent = `${Number(s.style.barWidth).toFixed(1)}×`;
+        els.optFontSize.value = s.style.fontSize;
+        els.valFontSize.textContent = `${s.style.fontSize} px`;
+        els.optExtraSize.value = s.style.extraSize;
+        els.valExtraSize.textContent = `${s.style.extraSize} px`;
+        els.optShowValue.checked = s.style.showValue;
+        els.optEncoding.value = s.style.encoding;
+
+        els.textPosSeg.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.pos === s.style.textPos);
+        });
+
+        renderSeqPrefixChips();
+        renderRulesList();
+      }
+
+      function renderSeqPrefixChips() {
+        els.seqPrefixChips.innerHTML = '';
+        const presets = [];
+        const seen = new Set();
+        const addPreset = (label, val) => {
+          if (!val || seen.has(val)) return;
+          seen.add(val);
+          presets.push({ label, val });
+        };
+        state.settings.rules.forEach(r => {
+          if (r.enabled && r.pattern) addPreset(`${r.pattern} (${r.badgeText})`, r.pattern);
+        });
+        addPreset('DJ1-LOC-', 'DJ1-LOC-');
+        addPreset('SKU-', 'SKU-');
+
+        presets.slice(0, 5).forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip mono';
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => { els.seqPrefix.value = p.val; renderPreview(); });
+          els.seqPrefixChips.appendChild(btn);
+        });
+      }
+
+      function renderRecentChips() {
+        if (state.recent.length === 0) { els.recentWrap.classList.add('hidden'); return; }
+        els.recentWrap.classList.remove('hidden');
+        els.recentChips.innerHTML = '';
+        state.recent.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip mono';
+          btn.textContent = item.text ? `${item.code} · ${item.text}` : item.code;
+          btn.addEventListener('click', () => {
+            els.singleCode.value = item.code;
+            els.singleText.value = item.text || '';
+            if (typeof singleScannerHook !== 'undefined') singleScannerHook.syncValue();
+            renderPreview();
+          });
+          els.recentChips.appendChild(btn);
+        });
+      }
+
+      function loadBatchProdSample() {
+        if (state.batchSubMode === 'split') {
+          els.batchProdInput.value = [
+            '8801043014830, 신라면 멀티팩',
+            '8801115114154, 서울우유 1L',
+            '8801056070809, 삼다수 2L 6입',
+            '8809551880123, 물티슈 100매'
+          ].join('\n');
+        } else {
+          els.batchInput.value = [
+            '8801043014830, 신라면 멀티팩',
+            '8801115114154, 서울우유 1L',
+            '8801056070809, 삼다수 2L 6입',
+            '8809551880123, 물티슈 100매'
+          ].join('\n');
+        }
+        renderPreview();
+      }
+
+      function loadBatchMixSample() {
+        if (state.batchSubMode === 'split') {
+          els.batchToteInput.value = [
+            '182-RCRT1-1-101, 대전1 A구역',
+            '182-RCRT1-1-102, 대전1 B구역'
+          ].join('\n');
+          els.batchProdInput.value = [
+            '8801043014830, 신라면 멀티팩',
+            '8801056070809, 삼다수 2L 6입'
+          ].join('\n');
+        } else {
+          els.batchInput.value = [
+            '182-RCRT1-1-101, 대전1 A구역 토트',
+            '182-RCRT1-1-102, 대전1 B구역 토트',
+            '8801043014830, 신라면 멀티팩',
+            '8801056070809, 삼다수 2L 6입'
+          ].join('\n');
+        }
+        renderPreview();
+      }
+
+      /* =========================================================================
+       * 12. Settings Drawer & CSV File Loader
+       * ========================================================================= */
+      function renderRulesList() {
+        const list = els.rulesList;
+        list.innerHTML = '';
+        if (state.settings.rules.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'field-hint';
+          empty.style.cssText = 'padding:12px;text-align:center;border:1px dashed var(--border-strong);border-radius:8px;';
+          empty.textContent = '등록된 자동 배지 규칙이 없습니다. 아래에서 새 규칙을 추가해 보세요.';
+          list.appendChild(empty);
+          return;
+        }
+        state.settings.rules.forEach(rule => {
+          const card = document.createElement('div');
+          card.className = 'rule-card' + (rule.enabled ? '' : ' disabled');
+          const matchLabel = rule.matchType === 'startsWith' ? '시작 시' : '포함 시';
+          card.innerHTML = `
+            <div class="rule-card-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="rule-pattern-tag">${escapeXml(rule.pattern)}</span>
+                <span style="font-size:11.5px;color:var(--ink-3);">${matchLabel} →</span>
+                <span class="rule-preview-badge style-${escapeXml(rule.badgeStyle || 'box')}">${escapeXml(rule.badgeText)}</span>
+              </div>
+              <label class="check-label" style="font-size:11.5px;">
+                <input type="checkbox" data-rule-toggle="${escapeXml(rule.id)}" ${rule.enabled ? 'checked' : ''} /> 사용
+              </label>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <button type="button" class="btn btn-sm" data-rule-edit="${escapeXml(rule.id)}">수정</button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-rule-del="${escapeXml(rule.id)}">삭제</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      function resetRuleForm() {
+        state.editingRuleId = null;
+        els.ruleFormHeading.textContent = '새 자동 규칙 추가';
+        els.ruleSaveBtn.textContent = '규칙 추가';
+        els.ruleCancelEditBtn.classList.add('hidden');
+        els.rulePatternInput.value = '';
+        els.ruleMatchSelect.value = 'includes';
+        els.ruleBadgeInput.value = '';
+        els.ruleStyleSelect.value = 'box';
+      }
+
+      function openSettingsDrawer() { els.settingsBackdrop.classList.add('open'); els.settingSiteTitle.focus(); }
+      function closeSettingsDrawer() { els.settingsBackdrop.classList.remove('open'); resetRuleForm(); }
+
+      async function readUploadedBatchFile(file) {
+        if (!file) return;
+        try {
+          const buf = await file.arrayBuffer();
+          let text;
+          try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+          catch { text = new TextDecoder('euc-kr').decode(buf); }
+          text = text.replace(/^\uFEFF/, '').trim();
+          if (!text) { showToast('파일에 내용이 없습니다.', 'error'); return; }
+          els.batchInput.value = text;
+          if (typeof batchUnifiedHook !== 'undefined') batchUnifiedHook.syncLen();
+          const firstLine = text.split(/\r?\n/)[0] || '';
+          const firstCell = (parseBatchLine(firstLine)[0] || '').toLowerCase();
+          if (/[가-힣]/.test(firstCell) || firstCell === 'barcode' || firstCell === 'code') {
+            els.batchSkipHeader.checked = true;
+          }
+          renderPreview();
+          showToast(`"${file.name}" 불러오기 완료 (${state.items.length}개)`);
+        } catch {
+          showToast('파일을 읽는 중 오류가 발생했습니다.', 'error');
+        }
+      }
+
+      /* =========================================================================
+       * 12.5. Hardware Barcode Scanner Auto-Enter Engine (No Enter Suffix Needed!)
+       *   - Detects fast HID scanner bursts (<= 120ms/char, >= 4 ASCII chars)
+       *     and single-event wedge/Bluetooth injections (>= 4 ASCII chars)
+       *   - Automatically triggers Enter after 260ms settle delay:
+       *       * Fail Log input: auto-submits, clears & keeps focus
+       *       * Batch textareas: auto-appends newline (\n) for back-to-back scans
+       *       * Single input: cleanly replaces previous barcode on new scan burst
+       *   - Handles Enter & Tab scanner suffixes without double-triggering
+       *   - Protects slow manual keyboard typing (> 120ms/char) & Excel pastes
+       * ========================================================================= */
+      const SCAN_INTER_KEY_MS = 120;
+      const SCAN_SETTLE_MS = 260;
+      const SCAN_MIN_CHARS = 4;
+
+      function setAutoEnterScan(enabled) {
+        state.settings.autoEnterScan = !!enabled;
+        saveSettings();
+        syncSettingsToUI();
+        showToast(enabled ? '스캐너 자동 Enter 켜짐 (엔터 없이 자동 입력)' : '스캐너 자동 Enter 꺼짐');
+      }
+
+      // Single mode: replace old barcode cleanly if a new rapid scan burst arrives
+      function attachSingleScannerAutoReplace(inputEl) {
+        let lastTime = 0, burstChars = 0, prevVal = inputEl.value, burstStartVal = '', timer = null, wasPaste = false;
+        const reset = () => { clearTimeout(timer); timer = null; lastTime = 0; burstChars = 0; burstStartVal = ''; };
+
+        inputEl.addEventListener('paste', () => { wasPaste = true; reset(); });
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' || e.key === 'Delete') { reset(); return; }
+          if (e.key === 'Enter' || (e.key === 'Tab' && state.settings.autoEnterScan && burstChars >= SCAN_MIN_CHARS)) {
+            if (burstStartVal && inputEl.value.startsWith(burstStartVal) && burstChars >= SCAN_MIN_CHARS) {
+              const scanned = inputEl.value.slice(burstStartVal.length).trim();
+              if (scanned && !/[^\x20-\x7E]/.test(scanned)) {
+                inputEl.value = scanned;
+                prevVal = scanned;
+                renderPreview();
+              }
+            }
+            reset();
+            if (e.key === 'Enter' || e.key === 'Tab') {
+              e.preventDefault();
+              if (inputEl.value.trim()) saveRecent(inputEl.value.trim(), els.singleText.value.trim());
+            }
+          }
+        });
+
+        inputEl.addEventListener('input', (e) => {
+          const val = inputEl.value;
+          const added = val.length - prevVal.length;
+          const now = performance.now();
+
+          if (!state.settings.autoEnterScan || e.isComposing || wasPaste || added <= 0) {
+            wasPaste = false;
+            prevVal = val;
+            reset();
+            renderPreview();
+            return;
+          }
+
+          if (added >= SCAN_MIN_CHARS) {
+            burstStartVal = prevVal;
+            burstChars = added;
+            lastTime = now;
+          } else if (lastTime === 0 || (now - lastTime) > SCAN_INTER_KEY_MS) {
+            burstStartVal = prevVal;
+            burstChars = added;
+            lastTime = now;
+          } else {
+            burstChars += added;
+            lastTime = now;
+          }
+
+          prevVal = val;
+          renderPreview();
+
+          clearTimeout(timer);
+          if (burstChars >= SCAN_MIN_CHARS) {
+            timer = setTimeout(() => {
+              const cur = inputEl.value;
+              if (burstStartVal && cur.startsWith(burstStartVal) && cur.length > burstStartVal.length) {
+                const scanned = cur.slice(burstStartVal.length).trim();
+                if (scanned && !/[^\x20-\x7E]/.test(scanned)) {
+                  inputEl.value = scanned;
+                  prevVal = scanned;
+                  renderPreview();
+                  saveRecent(scanned, els.singleText.value.trim());
+                  showToast(`스캔 자동 입력: ${scanned}`);
+                }
+              } else if (!burstStartVal && cur.trim() && !/[^\x20-\x7E]/.test(cur.trim())) {
+                saveRecent(cur.trim(), els.singleText.value.trim());
+                showToast(`스캔 자동 입력: ${cur.trim()}`);
+              }
+              reset();
+            }, SCAN_SETTLE_MS);
+          }
+        });
+
+        return { syncValue: () => { prevVal = inputEl.value; reset(); } };
+      }
+
+      // Batch textareas: auto-insert newline (\n) after rapid scanner burst
+      function attachBatchScannerAutoNewline(textareaEl) {
+        let lastTime = 0, burstChars = 0, prevLen = textareaEl.value.length, timer = null, wasPaste = false;
+        const reset = () => { clearTimeout(timer); timer = null; lastTime = 0; burstChars = 0; };
+
+        textareaEl.addEventListener('paste', () => { wasPaste = true; reset(); });
+        textareaEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete') {
+            reset();
+            return;
+          }
+          if (e.key === 'Tab' && state.settings.autoEnterScan && burstChars >= SCAN_MIN_CHARS) {
+            e.preventDefault();
+            reset();
+            insertNewlineAtCursor();
+          }
+        });
+
+        function insertNewlineAtCursor() {
+          const val = textareaEl.value;
+          const pos = textareaEl.selectionStart;
+          const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+          const curLine = val.slice(lineStart, pos);
+          if (!curLine.trim() || val[pos] === '\n') return;
+          textareaEl.value = val.slice(0, pos) + '\n' + val.slice(pos);
+          textareaEl.selectionStart = textareaEl.selectionEnd = pos + 1;
+          prevLen = textareaEl.value.length;
+          renderPreview();
+          showToast(`스캔 자동 줄바꿈: ${curLine.trim()}`);
+        }
+
+        textareaEl.addEventListener('input', (e) => {
+          const val = textareaEl.value;
+          const added = val.length - prevLen;
+          prevLen = val.length;
+          renderPreview();
+
+          if (!state.settings.autoEnterScan || e.isComposing || wasPaste || added <= 0) {
+            wasPaste = false;
+            reset();
+            return;
+          }
+
+          const pos = textareaEl.selectionStart;
+          const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+          const curLine = val.slice(lineStart, pos);
+          // Skip if current line already contains non-ASCII (e.g. Korean memo) or comma+space manual note
+          if (/[^\x20-\x7E]/.test(curLine) || curLine.includes(',')) {
+            reset();
+            return;
+          }
+
+          const now = performance.now();
+          if (added >= SCAN_MIN_CHARS && !curLine.includes('\n')) {
+            burstChars = added;
+            lastTime = now;
+          } else if (lastTime === 0 || (now - lastTime) <= SCAN_INTER_KEY_MS) {
+            burstChars += added;
+            lastTime = now;
+          } else {
+            burstChars = added;
+            lastTime = now;
+          }
+
+          clearTimeout(timer);
+          if (burstChars >= SCAN_MIN_CHARS && curLine.trim().length >= SCAN_MIN_CHARS) {
+            timer = setTimeout(() => {
+              insertNewlineAtCursor();
+              reset();
+            }, SCAN_SETTLE_MS);
+          }
+        });
+
+        return { syncLen: () => { prevLen = textareaEl.value.length; reset(); } };
+      }
+
+      /* =========================================================================
+       * 13. Event Listeners
+       * ========================================================================= */
+      els.tabBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
+
+      // Single mode
+      const singleScannerHook = attachSingleScannerAutoReplace(els.singleCode);
+      els.singleText.addEventListener('input', renderPreview);
+      els.singleCodeClear.addEventListener('click', () => { els.singleCode.value = ''; singleScannerHook.syncValue(); renderPreview(); els.singleCode.focus(); });
+      els.singleTextClear.addEventListener('click', () => { els.singleText.value = ''; renderPreview(); els.singleText.focus(); });
+      els.singleCopies.addEventListener('input', renderPreview);
+      els.copiesDec.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) - 1, 1, 50)); renderPreview(); });
+      els.copiesInc.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) + 1, 1, 50)); renderPreview(); });
+      els.singleSampleTote.addEventListener('click', () => { els.singleCode.value = '182-RCRT1-1-111'; els.singleText.value = '대전1 A구역 토트'; singleScannerHook.syncValue(); renderPreview(); });
+      els.singleSampleProd.addEventListener('click', () => { els.singleCode.value = '8801043014830'; els.singleText.value = '신라면 멀티팩 5입'; singleScannerHook.syncValue(); renderPreview(); });
+      els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecentChips(); });
+
+      // Batch mode
+      els.batchSubmodeSeg.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn[data-sub]');
+        if (btn) switchBatchSubMode(btn.dataset.sub);
+      });
+      const batchUnifiedHook = attachBatchScannerAutoNewline(els.batchInput);
+      const batchToteHook = attachBatchScannerAutoNewline(els.batchToteInput);
+      const batchProdHook = attachBatchScannerAutoNewline(els.batchProdInput);
+      els.batchSplitOrder.addEventListener('change', renderPreview);
+      els.batchSkipHeader.addEventListener('change', renderPreview);
+      els.batchAutoEnter.addEventListener('change', () => setAutoEnterScan(els.batchAutoEnter.checked));
+      els.failAutoEnter.addEventListener('change', () => setAutoEnterScan(els.failAutoEnter.checked));
+      els.optProductBadge.addEventListener('change', () => {
+        state.settings.showProductBadge = els.optProductBadge.checked;
+        saveSettings();
+        renderPreview();
+      });
+      els.batchSampleProd.addEventListener('click', () => { loadBatchProdSample(); batchUnifiedHook.syncLen(); batchProdHook.syncLen(); });
+      els.batchSampleMix.addEventListener('click', () => { loadBatchMixSample(); batchUnifiedHook.syncLen(); batchToteHook.syncLen(); batchProdHook.syncLen(); });
+      els.batchClearBtn.addEventListener('click', () => {
+        els.batchInput.value = '';
+        els.batchToteInput.value = '';
+        els.batchProdInput.value = '';
+        els.batchSkipHeader.checked = false;
+        batchUnifiedHook.syncLen();
+        batchToteHook.syncLen();
+        batchProdHook.syncLen();
+        renderPreview();
+      });
+      els.batchDedupBtn.addEventListener('click', () => {
+        const lines = els.batchInput.value.split(/\r?\n/);
+        const seen = new Set();
+        const kept = [];
+        let removed = 0;
+        lines.forEach((raw, idx) => {
+          const line = raw.trim();
+          if (!line) return;
+          if (idx === 0 && els.batchSkipHeader.checked) { kept.push(raw); return; }
+          const code = (parseBatchLine(line)[0] || '').trim();
+          if (code && seen.has(code)) removed++;
+          else { if (code) seen.add(code); kept.push(raw); }
+        });
+        els.batchInput.value = kept.join('\n');
+        batchUnifiedHook.syncLen();
+        renderPreview();
+        showToast(removed > 0 ? `중복 바코드 ${removed}건 제거됨` : '중복된 항목이 없습니다.');
+      });
+      els.batchExportCsvBtn.addEventListener('click', () => {
+        if (state.items.length === 0) { showToast('내보낼 바코드가 없습니다.', 'error'); return; }
+        const rows = [['바코드', '추가텍스트']];
+        state.items.forEach(it => rows.push([`"${String(it.code).replace(/"/g, '""')}"`, `"${String(it.text || '').replace(/"/g, '""')}"`]));
+        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        triggerDownload(url, `barcodes_${state.items.length}ea.csv`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('CSV 파일로 저장되었습니다.');
+      });
+      els.csvFileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) readUploadedBatchFile(f); e.target.value = ''; });
+      ['dragenter', 'dragover'].forEach(evt => els.csvDropzone.addEventListener(evt, (e) => { e.preventDefault(); els.csvDropzone.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(evt => els.csvDropzone.addEventListener(evt, (e) => { e.preventDefault(); els.csvDropzone.classList.remove('dragover'); }));
+      els.csvDropzone.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readUploadedBatchFile(f); });
+
+      // Sequential mode
+      [els.seqPrefix, els.seqStart, els.seqEnd, els.seqStep, els.seqPad, els.seqSuffix, els.seqTextTpl].forEach(el => {
+        el.addEventListener('input', renderPreview);
+        el.addEventListener('change', renderPreview);
+      });
+      els.seqToBatchBtn.addEventListener('click', () => {
+        if (state.items.length === 0) return;
+        switchBatchSubMode('unified');
+        els.batchInput.value = state.items.map(it => (it.text ? `${it.code}, ${it.text}` : it.code)).join('\n');
+        batchUnifiedHook.syncLen();
+        els.batchSkipHeader.checked = false;
+        switchMode('batch');
+        showToast(`${state.items.length}개 항목을 여러 개 생성 탭으로 보냈습니다.`);
+      });
+
+      // Fail Log mode events (No-Enter Scanner-Gun Optimized!)
+      const failScanner = { lastTime: 0, burstChars: 0, prevLen: 0, timer: null, wasPaste: false };
+      function resetFailScanner() {
+        clearTimeout(failScanner.timer);
+        failScanner.timer = null;
+        failScanner.lastTime = 0;
+        failScanner.burstChars = 0;
+        failScanner.prevLen = els.failScanInput.value.length;
+        failScanner.wasPaste = false;
+      }
+
+      function handleFailSubmit() {
+        clearTimeout(failScanner.timer);
+        failScanner.timer = null;
+        const val = els.failScanInput.value.trim();
+        const memo = els.failMemoInput.value.trim();
+        if (!val) return;
+        addFailLogItem(val, memo);
+        els.failScanInput.value = '';
+        resetFailScanner();
+        els.failScanInput.focus();
+      }
+
+      els.failAddBtn.addEventListener('click', handleFailSubmit);
+      els.failScanInput.addEventListener('paste', () => { failScanner.wasPaste = true; });
+      els.failScanInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleFailSubmit();
+        } else if (e.key === 'Tab' && state.settings.autoEnterScan && els.failScanInput.value.trim().length >= 3) {
+          e.preventDefault();
+          handleFailSubmit();
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          clearTimeout(failScanner.timer);
+          failScanner.burstChars = 0;
+          failScanner.lastTime = 0;
+        }
+      });
+
+      els.failScanInput.addEventListener('input', (e) => {
+        const val = els.failScanInput.value;
+        const added = val.length - failScanner.prevLen;
+        failScanner.prevLen = val.length;
+
+        if (!state.settings.autoEnterScan || e.isComposing || added <= 0) {
+          failScanner.wasPaste = false;
+          clearTimeout(failScanner.timer);
+          failScanner.burstChars = 0;
+          failScanner.lastTime = 0;
+          return;
+        }
+
+        if (/[^\x20-\x7E]/.test(val)) {
+          failScanner.wasPaste = false;
+          clearTimeout(failScanner.timer);
+          failScanner.burstChars = 0;
+          failScanner.lastTime = 0;
+          return;
+        }
+
+        const now = performance.now();
+        if (failScanner.wasPaste) {
+          failScanner.wasPaste = false;
+          failScanner.burstChars = val.trim().length;
+          failScanner.lastTime = now;
+        } else if (added >= SCAN_MIN_CHARS) {
+          failScanner.burstChars = added;
+          failScanner.lastTime = now;
+        } else if (failScanner.lastTime === 0 || (now - failScanner.lastTime) <= SCAN_INTER_KEY_MS) {
+          failScanner.burstChars += added;
+          failScanner.lastTime = now;
+        } else {
+          failScanner.burstChars = added;
+          failScanner.lastTime = now;
+        }
+
+        clearTimeout(failScanner.timer);
+        if (failScanner.burstChars >= SCAN_MIN_CHARS && val.trim().length >= SCAN_MIN_CHARS) {
+          failScanner.timer = setTimeout(() => {
+            if (els.failScanInput.value.trim()) handleFailSubmit();
+          }, SCAN_SETTLE_MS);
+        }
+      });
+
+      // Global background scanner capture when on Fail Log tab (works even if input lost focus!)
+      document.addEventListener('keydown', (e) => {
+        if (state.mode !== 'fail' || !state.settings.autoEnterScan) return;
+        if (els.settingsBackdrop.classList.contains('open')) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (e.key.length !== 1 || /[^\x20-\x7E]/.test(e.key)) return;
+
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        const type = (document.activeElement && document.activeElement.type) || '';
+        const isTypingField =
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          (tag === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes(type));
+        if (isTypingField) return;
+
+        e.preventDefault();
+        els.failScanInput.focus();
+        els.failScanInput.value += e.key;
+        els.failScanInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      els.failReasonChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip[data-reason]');
+        if (!chip) return;
+        els.failReasonChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        els.failMemoInput.value = chip.dataset.reason;
+        els.failScanInput.focus();
+      });
+      els.failBulkAddBtn.addEventListener('click', () => {
+        const lines = els.failBulkPaste.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (lines.length === 0) { showToast('붙여넣은 내용이 없습니다.', 'error'); return; }
+        let added = 0, skipped = 0;
+        const defaultMemo = els.failMemoInput.value.trim() || '재고비우기 실패';
+        const blockDup = els.failBlockDup.checked;
+
+        lines.reverse().forEach(line => {
+          const cols = parseBatchLine(line);
+          const code = (cols[0] || '').trim();
+          const memo = (cols[1] || defaultMemo).trim();
+          if (!code) return;
+          if (blockDup && state.failLogs.some(x => !x.resolved && x.code === code)) {
+            skipped++;
+            return;
+          }
+          state.failLogs.unshift({
+            id: 'fail-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            code,
+            memo,
+            resolved: false,
+            createdAt: Date.now()
+          });
+          added++;
+        });
+        saveFailLogs();
+        els.failBulkPaste.value = '';
+        renderPreview();
+        showToast(skipped > 0 ? `${added}건 등록 완료 (중복 ${skipped}건 제외)` : `${added}건 일괄 등록 완료`);
+        els.failScanInput.focus();
+      });
+
+      els.failViewListBtn.addEventListener('click', () => { state.failView = 'list'; renderPreview(); });
+      els.failViewBarcodeBtn.addEventListener('click', () => { state.failView = 'barcode'; renderPreview(); });
+      els.failFilterPills.addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill[data-filter]');
+        if (!pill) return;
+        state.failFilter = pill.dataset.filter;
+        renderPreview();
+      });
+      els.failTodayOnly.addEventListener('change', renderPreview);
+      els.failSearchInput.addEventListener('input', renderPreview);
+
+      els.failListContainer.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-fail-toggle]');
+        if (cb) {
+          const entry = state.failLogs.find(x => x.id === cb.dataset.failToggle);
+          if (entry) {
+            entry.resolved = cb.checked;
+            saveFailLogs();
+            renderPreview();
+          }
+          return;
+        }
+        const memoInp = e.target.closest('input[data-fail-memo]');
+        if (memoInp) {
+          const entry = state.failLogs.find(x => x.id === memoInp.dataset.failMemo);
+          if (entry) {
+            entry.memo = memoInp.value.trim();
+            saveFailLogs();
+            renderPreview();
+          }
+        }
+      });
+
+      els.failListContainer.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-fail-copy]');
+        if (copyBtn) {
+          const entry = state.failLogs.find(x => x.id === copyBtn.dataset.failCopy);
+          if (entry) copyToClipboard(entry.code);
+          return;
+        }
+        const printBtn = e.target.closest('[data-fail-print]');
+        if (printBtn) {
+          const entry = state.failLogs.find(x => x.id === printBtn.dataset.failPrint);
+          if (!entry) return;
+          els.singleCode.value = entry.code;
+          els.singleText.value = entry.memo || '';
+          els.singleCopies.value = '1';
+          switchMode('single');
+          setTimeout(() => window.print(), 80);
+          return;
+        }
+        const delBtn = e.target.closest('[data-fail-del]');
+        if (delBtn) {
+          state.failLogs = state.failLogs.filter(x => x.id !== delBtn.dataset.failDel);
+          saveFailLogs();
+          renderPreview();
+          showToast('기록을 삭제했습니다.');
+        }
+      });
+
+      els.failCopyCodesBtn.addEventListener('click', () => {
+        const list = getFilteredFailLogs();
+        if (list.length === 0) { showToast('복사할 기록이 없습니다.', 'error'); return; }
+        copyToClipboard(list.map(x => x.code).join('\n'), `토트 바코드 ${list.length}건 복사됨`);
+      });
+
+      els.failCopyReportBtn.addEventListener('click', () => {
+        const list = getFilteredFailLogs();
+        if (list.length === 0) { showToast('복사할 기록이 없습니다.', 'error'); return; }
+        const title = state.settings.siteTitle.replace(/바코드\s*생성기/g, '').trim() || '대전1';
+        const header = `[${title} 토트 재고비우기 실패 목록 - ${formatDateStr(Date.now())}] (총 ${list.length}건)`;
+        const body = list.map((x, i) => `${i + 1}. ${x.code} (${formatTimeStr(x.createdAt).slice(0, 5)})${x.memo ? ' - ' + x.memo : ''}${x.resolved ? ' [해결]' : ''}`).join('\n');
+        copyToClipboard(`${header}\n${body}`, `보고용 목록 ${list.length}건 복사됨`);
+      });
+
+      els.failExportCsvBtn.addEventListener('click', () => {
+        const list = getFilteredFailLogs();
+        if (list.length === 0) { showToast('내보낼 기록이 없습니다.', 'error'); return; }
+        const rows = [['날짜', '시간', '토트바코드', '상태', '메모']];
+        list.forEach(x => {
+          rows.push([
+            formatDateStr(x.createdAt),
+            formatTimeStr(x.createdAt),
+            `"${String(x.code).replace(/"/g, '""')}"`,
+            x.resolved ? '해결 완료' : '미처리',
+            `"${String(x.memo || '').replace(/"/g, '""')}"`
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        triggerDownload(url, `토트_재고비우기_실패_${formatDateStr(Date.now())}.csv`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`CSV 저장 완료 (${list.length}건)`);
+      });
+
+      els.failExportTxtBtn.addEventListener('click', () => {
+        const list = getFilteredFailLogs();
+        if (list.length === 0) { showToast('내보낼 기록이 없습니다.', 'error'); return; }
+        const txt = list.map(x => `${x.code}${x.memo ? '\t' + x.memo : ''}\t${formatDateStr(x.createdAt)} ${formatTimeStr(x.createdAt)}`).join('\r\n');
+        const url = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8;' }));
+        triggerDownload(url, `토트_재고비우기_실패_${formatDateStr(Date.now())}.txt`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`메모장(TXT) 저장 완료 (${list.length}건)`);
+      });
+
+      els.failToBatchBtn.addEventListener('click', () => {
+        const list = getFilteredFailLogs();
+        if (list.length === 0) { showToast('보낼 기록이 없습니다.', 'error'); return; }
+        switchBatchSubMode('unified');
+        els.batchInput.value = list.map(x => (x.memo ? `${x.code}, ${x.memo}` : x.code)).join('\n');
+        els.batchSkipHeader.checked = false;
+        switchMode('batch');
+        showToast(`실패 토트 ${list.length}건을 여러 개 생성 탭으로 보냈습니다.`);
+      });
+
+      els.failClearDoneBtn.addEventListener('click', () => {
+        const before = state.failLogs.length;
+        state.failLogs = state.failLogs.filter(x => !x.resolved);
+        const removed = before - state.failLogs.length;
+        saveFailLogs();
+        renderPreview();
+        showToast(removed > 0 ? `해결 완료 ${removed}건 정리됨` : '삭제할 완료 기록이 없습니다.');
+      });
+
+      els.failClearAllBtn.addEventListener('click', () => {
+        if (state.failLogs.length === 0) return;
+        if (!window.confirm(`저장된 실패 토트 기록 ${state.failLogs.length}건을 모두 삭제할까요?`)) return;
+        state.failLogs = [];
+        saveFailLogs();
+        renderPreview();
+        showToast('실패 토트 기록을 모두 비웠습니다.');
+      });
+
+      // Paper layout events
+      els.paperPresetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.paper-opt[data-preset]');
+        if (!btn) return;
+        state.settings.paperPreset = btn.dataset.preset;
+        saveSettings();
+        syncSettingsToUI();
+        renderPreview();
+      });
+      [els.customW, els.customH, els.customMargin, els.customCols, els.customRows].forEach(el => {
+        el.addEventListener('input', () => {
+          state.settings.customPaper = {
+            w: Number(els.customW.value) || 100,
+            h: Number(els.customH.value) || 120,
+            margin: Number(els.customMargin.value) || 0,
+            cols: Number(els.customCols.value) || 1,
+            rows: Number(els.customRows.value) || 1
+          };
+          saveSettings();
+          renderPreview();
+        });
+      });
+      els.optCutGuides.addEventListener('change', () => { state.settings.showCutGuides = els.optCutGuides.checked; saveSettings(); renderPreview(); });
+
+      // Style controls
+      els.optHeight.addEventListener('input', () => { state.settings.style.height = Number(els.optHeight.value); els.valHeight.textContent = `${state.settings.style.height} px`; saveSettings(); renderPreview(); });
+      els.optBarWidth.addEventListener('input', () => { state.settings.style.barWidth = Number(els.optBarWidth.value); els.valBarWidth.textContent = `${state.settings.style.barWidth.toFixed(1)}×`; saveSettings(); renderPreview(); });
+      els.optFontSize.addEventListener('input', () => { state.settings.style.fontSize = Number(els.optFontSize.value); els.valFontSize.textContent = `${state.settings.style.fontSize} px`; saveSettings(); renderPreview(); });
+      els.optExtraSize.addEventListener('input', () => { state.settings.style.extraSize = Number(els.optExtraSize.value); els.valExtraSize.textContent = `${state.settings.style.extraSize} px`; saveSettings(); renderPreview(); });
+      els.textPosSeg.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn[data-pos]');
+        if (!btn) return;
+        state.settings.style.textPos = btn.dataset.pos;
+        saveSettings();
+        syncSettingsToUI();
+        renderPreview();
+      });
+      els.optShowValue.addEventListener('change', () => { state.settings.style.showValue = els.optShowValue.checked; saveSettings(); renderPreview(); });
+      els.optEncoding.addEventListener('change', () => { state.settings.style.encoding = els.optEncoding.value; saveSettings(); renderPreview(); });
+      els.resetStyleBtn.addEventListener('click', () => { state.settings.style = structuredClone(DEFAULT_SETTINGS.style); saveSettings(); syncSettingsToUI(); renderPreview(); showToast('바코드 크기를 기본값으로 초기화했습니다.'); });
+
+      // Zoom
+      function updateZoomBtns() {
+        els.zoomFit.classList.toggle('active', state.zoomMode === 'fit');
+        els.zoom100.classList.toggle('active', state.zoomMode === 1);
+      }
+      els.zoomFit.addEventListener('click', () => { state.zoomMode = 'fit'; updateZoomBtns(); renderPreview(); });
+      els.zoom100.addEventListener('click', () => { state.zoomMode = 1; updateZoomBtns(); renderPreview(); });
+      els.zoomIn.addEventListener('click', () => { const cur = state.zoomMode === 'fit' ? computeSheetScale(getCurrentPaper()) : state.zoomMode; state.zoomMode = clamp(round2(cur + 0.15), 0.4, 2.0); updateZoomBtns(); renderPreview(); });
+      els.zoomOut.addEventListener('click', () => { const cur = state.zoomMode === 'fit' ? computeSheetScale(getCurrentPaper()) : state.zoomMode; state.zoomMode = clamp(round2(cur - 0.15), 0.4, 2.0); updateZoomBtns(); renderPreview(); });
+
+      // Print & PNG
+      function doPrint() {
+        if (state.items.length === 0) { showToast('인쇄할 바코드가 없습니다.', 'error'); return; }
+        if (state.mode === 'single') saveRecent(els.singleCode.value.trim(), els.singleText.value.trim());
+        window.print();
+      }
+      els.headerPrintBtn.addEventListener('click', doPrint);
+      els.headerPngBtn.addEventListener('click', () => {
+        if (state.mode === 'single' && els.singleCode.value.trim()) saveRecent(els.singleCode.value.trim(), els.singleText.value.trim());
+        exportAllPng();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          if (state.items.length > 0) { e.preventDefault(); doPrint(); }
+        } else if (e.key === 'Escape' && els.settingsBackdrop.classList.contains('open')) {
+          closeSettingsDrawer();
+        }
+      });
+
+      // Settings drawer
+      els.openSettingsBtn.addEventListener('click', openSettingsDrawer);
+      els.closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
+      els.settingsBackdrop.addEventListener('click', (e) => { if (e.target === els.settingsBackdrop) closeSettingsDrawer(); });
+      els.settingSiteTitle.addEventListener('input', () => {
+        const val = els.settingSiteTitle.value.trim() || DEFAULT_SETTINGS.siteTitle;
+        state.settings.siteTitle = val;
+        document.title = val;
+        els.siteTitleHeading.textContent = val;
+        saveSettings();
+      });
+
+      els.rulesList.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-rule-edit]');
+        if (editBtn) {
+          const rule = state.settings.rules.find(r => r.id === editBtn.dataset.ruleEdit);
+          if (!rule) return;
+          state.editingRuleId = rule.id;
+          els.ruleFormHeading.textContent = '자동 규칙 수정';
+          els.ruleSaveBtn.textContent = '수정 저장';
+          els.ruleCancelEditBtn.classList.remove('hidden');
+          els.rulePatternInput.value = rule.pattern;
+          els.ruleMatchSelect.value = rule.matchType || 'includes';
+          els.ruleBadgeInput.value = rule.badgeText;
+          els.ruleStyleSelect.value = rule.badgeStyle || 'box';
+          els.rulePatternInput.focus();
+          return;
+        }
+        const delBtn = e.target.closest('[data-rule-del]');
+        if (delBtn) {
+          state.settings.rules = state.settings.rules.filter(r => r.id !== delBtn.dataset.ruleDel);
+          if (state.editingRuleId === delBtn.dataset.ruleDel) resetRuleForm();
+          saveSettings();
+          syncSettingsToUI();
+          renderPreview();
+          showToast('규칙이 삭제되었습니다.');
+        }
+      });
+
+      els.rulesList.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-rule-toggle]');
+        if (!cb) return;
+        const rule = state.settings.rules.find(r => r.id === cb.dataset.ruleToggle);
+        if (!rule) return;
+        rule.enabled = cb.checked;
+        saveSettings();
+        syncSettingsToUI();
+        renderPreview();
+      });
+
+      els.ruleCancelEditBtn.addEventListener('click', resetRuleForm);
+      els.ruleSaveBtn.addEventListener('click', () => {
+        const pattern = els.rulePatternInput.value.trim();
+        const badgeText = els.ruleBadgeInput.value.trim();
+        const matchType = els.ruleMatchSelect.value;
+        const badgeStyle = els.ruleStyleSelect.value;
+        if (!pattern || !badgeText) { showToast('인식 문자열과 배지 문구를 모두 입력해 주세요.', 'error'); return; }
+
+        if (state.editingRuleId) {
+          const rule = state.settings.rules.find(r => r.id === state.editingRuleId);
+          if (rule) { rule.pattern = pattern; rule.matchType = matchType; rule.badgeText = badgeText; rule.badgeStyle = badgeStyle; }
+          showToast('자동 규칙을 수정했습니다.');
+        } else {
+          state.settings.rules.push({ id: 'rule-' + Date.now(), pattern, matchType, badgeText, badgeStyle, enabled: true });
+          showToast(`새 규칙 "${badgeText}" 추가됨`);
+        }
+        resetRuleForm();
+        saveSettings();
+        syncSettingsToUI();
+        renderPreview();
+      });
+
+      els.exportSettingsBtn.addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(state.settings, null, 2)], { type: 'application/json' }));
+        triggerDownload(url, 'barcode_generator_settings.json');
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('설정 JSON 파일을 저장했습니다.');
+      });
+      els.importSettingsInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+          state.settings = {
+            ...structuredClone(DEFAULT_SETTINGS),
+            ...parsed,
+            customPaper: { ...DEFAULT_SETTINGS.customPaper, ...(parsed.customPaper || {}) },
+            style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) },
+            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules)
+          };
+          saveSettings();
+          syncSettingsToUI();
+          renderPreview();
+          showToast('설정을 불러왔습니다.');
+        } catch {
+          showToast('올바른 설정 JSON 파일이 아닙니다.', 'error');
+        }
+        e.target.value = '';
+      });
+      els.resetAllSettingsBtn.addEventListener('click', () => {
+        state.settings = structuredClone(DEFAULT_SETTINGS);
+        resetRuleForm();
+        saveSettings();
+        syncSettingsToUI();
+        renderPreview();
+        showToast('모든 설정이 기본값으로 복원되었습니다.');
+      });
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        if (state.zoomMode !== 'fit') return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderPreview, 120);
+      });
+
+      /* =========================================================================
+       * 14. Top-Right Bookmark Prompt ("북마크에 저장하시겠습니까?")
+       * ========================================================================= */
+      const BOOKMARK_STATE_KEY = 'dj1_bookmark_prompt_v1';
+
+      function initBookmarkPrompt() {
+        const card = $('bookmark-prompt');
+        const stepAsk = $('bm-step-ask');
+        const stepGuide = $('bm-step-guide');
+        const migratedTag = $('bm-migrated-tag');
+        const guideText = $('bm-guide-text');
+        const saveBtn = $('bm-save-btn');
+        const dismissBtn = $('bm-dismiss-btn');
+        const copyUrlBtn = $('bm-copy-url-btn');
+        const doneBtn = $('bm-done-btn');
+        if (!card) return;
+
+        // Detect redirect from old dogd485.dothome.co.kr and clean URL bar so bookmark saves clean root URL
+        let fromDothome = false;
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get('from') === 'dothome') {
+            fromDothome = true;
+            url.searchParams.delete('from');
+            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+          }
+        } catch {}
+
+        let savedStatus = '';
+        try { savedStatus = localStorage.getItem(BOOKMARK_STATE_KEY) || ''; } catch {}
+        if (savedStatus === 'saved' || savedStatus === 'dismissed') {
+          return;
+        }
+
+        if (fromDothome && migratedTag) {
+          migratedTag.classList.remove('hidden');
+        }
+
+        const ua = navigator.userAgent || '';
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || ua) && !isMobile;
+
+        if (isMobile) {
+          guideText.innerHTML = '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>공유</strong>)에서 <strong>북마크 추가</strong> 또는 <strong>홈 화면에 추가</strong>를 눌러 저장해 주세요.';
+        } else if (isMac) {
+          guideText.innerHTML = '<span class="bm-key">⌘</span> + <span class="bm-key">D</span> 키를 누르거나 주소창 우측 <strong>☆(별)</strong> 아이콘을 클릭해 저장해 주세요.';
+        } else {
+          guideText.innerHTML = '<span class="bm-key">Ctrl</span> + <span class="bm-key">D</span> 키를 누르거나 주소창 우측 <strong>☆(별)</strong> 아이콘을 클릭해 저장해 주세요.';
+        }
+
+        const closePrompt = (status) => {
+          card.classList.add('hidden');
+          try { localStorage.setItem(BOOKMARK_STATE_KEY, status); } catch {}
+        };
+
+        dismissBtn.addEventListener('click', () => {
+          closePrompt('dismissed');
+        });
+
+        saveBtn.addEventListener('click', () => {
+          // Try legacy browser bookmark APIs if available, then show 1-step native shortcut guide
+          try {
+            if (window.sidebar && typeof window.sidebar.addPanel === 'function') {
+              window.sidebar.addPanel(document.title, window.location.href, '');
+              closePrompt('saved');
+              showToast('북마크에 저장되었습니다.');
+              return;
+            }
+            if (window.external && 'AddFavorite' in window.external) {
+              window.external.AddFavorite(window.location.href, document.title);
+              closePrompt('saved');
+              showToast('북마크에 저장되었습니다.');
+              return;
+            }
+          } catch {}
+          stepAsk.classList.add('hidden');
+          stepGuide.classList.remove('hidden');
+        });
+
+        copyUrlBtn.addEventListener('click', () => {
+          copyToClipboard('https://coupang-barcode.link/', '새 주소(https://coupang-barcode.link)가 복사되었습니다.');
+        });
+
+        doneBtn.addEventListener('click', () => {
+          closePrompt('saved');
+          showToast('북마크 안내를 완료했습니다.');
+        });
+
+        // If user presses Ctrl+D / Cmd+D while prompt is visible, let browser bookmark popup open & mark saved
+        window.addEventListener('keydown', (e) => {
+          if (!card.classList.contains('hidden') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+            closePrompt('saved');
+            showToast('브라우저 북마크 저장 창이 열렸습니다.');
+          }
+        });
+
+        // Show cleanly at top-right without stealing scanner focus
+        card.classList.remove('hidden');
+      }
+
+      /* =========================================================================
+       * 15. Initial Boot
+       * ========================================================================= */
+      syncSettingsToUI();
+      renderRecentChips();
+      els.singleCode.value = '182-RCRT1-1-111';
+      els.singleText.value = '대전1 A구역 토트';
+      singleScannerHook.syncValue();
+      renderPreview();
+      initBookmarkPrompt();
+    })();
+  </script>
+</body>
+</html>

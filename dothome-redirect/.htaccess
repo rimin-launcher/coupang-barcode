@@ -1,0 +1,5 @@
+# dogd485.dothome.co.kr 의 /html/.htaccess 에 함께 올리면
+# Apache 서버 단계에서 301 영구 리다이렉트로 https://coupang-barcode.link 로 즉시 연결됩니다.
+
+RewriteEngine On
+RewriteRule ^(.*)$ https://coupang-barcode.link/?from=dothome [R=301,L]
