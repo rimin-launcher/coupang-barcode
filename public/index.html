@@ -1748,6 +1748,80 @@
       color: var(--warning);
     }
 
+    .product-readonly-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      line-height: 1.4;
+      user-select: text;
+    }
+
+    .product-readonly-box.empty {
+      border-color: var(--ui-border);
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+
+    .product-readonly-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .product-readonly-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .product-readonly-name {
+      font-weight: 800;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .admin-auth-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+    }
+
+    .admin-auth-box.unlocked {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .admin-login-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .photo-admin-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+    }
+
     /* ================= Top-Right Bookmark Prompt ================= */
     #bookmark-prompt {
       position: fixed;
@@ -2081,7 +2155,7 @@
       </div>
       <div class="brand-text">
         <h1 id="site-title-heading">대전1 바코드 생성기</h1>
-        <span class="version-tag">v3.4</span>
+        <span class="version-tag">v3.5</span>
       </div>
     </div>
 
@@ -2095,7 +2169,7 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" class="btn" id="open-dict-btn" title="내 상품 사전 관리 및 식약처 API 상품명 조회 설정">
+      <button type="button" class="btn" id="open-dict-btn" title="공용 상품 사전 조회 및 관리자 전용 수동 등록">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -2157,26 +2231,32 @@
             <div class="chip-row">
               <span id="single-rule-pill" class="match-pill hidden"></span>
               <span id="single-lookup-pill" class="lookup-status-pill hidden"></span>
-              <button type="button" class="chip" id="single-lookup-btn" title="내 상품 사전 및 식약처 API에서 상품명 자동 조회">상품명 조회</button>
+              <button type="button" class="chip accent hidden" id="single-admin-reg-btn" title="관리자 전용: 이 바코드 상품명 수동 등록/수정">+ 관리자 등록</button>
+              <button type="button" class="chip" id="single-lookup-btn" title="공용 상품 사전 및 식약처 API에서 상품명 자동 조회">상품명 조회</button>
             </div>
           </div>
           <div class="input-wrap">
             <input type="text" id="single-code" class="input mono has-clear" placeholder="예: 182-RCRT1-1-111 또는 상품 바코드" autocomplete="off" spellcheck="false" />
             <button type="button" class="input-clear-btn hidden" id="single-code-clear" aria-label="바코드 데이터 지우기">&times;</button>
           </div>
+          <div id="single-product-readonly" class="product-readonly-box hidden" aria-live="polite">
+            <div class="product-readonly-main">
+              <span aria-hidden="true">🔒</span>
+              <span class="product-readonly-label">바코드 자동 상품명</span>
+              <strong id="single-product-name-val" class="product-readonly-name"></strong>
+            </div>
+            <span id="single-product-source-val" class="dict-source"></span>
+          </div>
           <div id="single-error-box" class="alert-box alert-danger hidden"></div>
         </div>
 
         <div class="field">
           <div class="field-label-row">
-            <label for="single-text">추가 텍스트 (상품명 · 구역 등)</label>
-            <div class="chip-row">
-              <button type="button" class="chip accent hidden" id="single-save-dict-btn" title="이 바코드와 상품명을 상품 사전에 저장">+ 사전에 저장</button>
-              <span class="field-hint" id="single-text-pos-hint">바코드 상단에 표시</span>
-            </div>
+            <label for="single-text">추가 텍스트 (선택)</label>
+            <span class="field-hint" id="single-text-pos-hint">바코드 상단에 표시</span>
           </div>
           <div class="input-wrap">
-            <input type="text" id="single-text" class="input has-clear" placeholder="예: A구역 피킹용 / 상품명" autocomplete="off" />
+            <input type="text" id="single-text" class="input has-clear" placeholder="예: A구역 피킹용, 3박스 등 (비워도 됨)" autocomplete="off" />
             <button type="button" class="input-clear-btn hidden" id="single-text-clear" aria-label="추가 텍스트 지우기">&times;</button>
           </div>
         </div>
@@ -2231,12 +2311,12 @@
           <div class="field">
             <div class="field-label-row">
               <label for="batch-input">상품·토트 바코드 입력 (한 줄에 1개)</label>
-              <span class="field-hint">탭(엑셀) · 쉼표(,) · 코드만 가능</span>
+              <span class="field-hint">코드만 입력 · 추가 텍스트는 쉼표(,)</span>
             </div>
             <textarea
               id="batch-input"
               class="textarea mono"
-              placeholder="상품 바코드 여러 개 또는 토트+상품 바코드를 섞어서 입력하세요.&#10;엑셀 복사·붙여넣기(탭 구분)와 쉼표(,) 모두 지원합니다.&#10;&#10;예시:&#10;182-RCRT1-1-101, A구역 토트&#10;8801234567890, 생수 2L 6입&#10;8809876543210, 키친타월 4롤, 2"
+              placeholder="바코드 번호를 한 줄에 하나씩 입력하세요.&#10;인식된 상품명은 바코드에 자동 적용되며, 쉼표(,) 뒤에는 추가 텍스트(구역·메모 등)를 적을 수 있습니다.&#10;&#10;예시:&#10;182-RCRT1-1-101, A구역 토트&#10;8801043014830&#10;8801056070809, 2박스, 2"
               spellcheck="false"
             ></textarea>
           </div>
@@ -2247,7 +2327,7 @@
               첫 줄 제목행 제외
             </label>
             <div class="chip-row">
-              <button type="button" class="btn btn-sm" id="batch-lookup-missing-btn" title="상품명이 없는 숫자 바코드를 식약처 API에서 일괄 조회">미등록 상품 조회</button>
+              <button type="button" class="btn btn-sm" id="batch-lookup-missing-btn" title="숫자 바코드의 상품명을 식약처·공용 사전에서 일괄 조회">상품명 일괄 조회</button>
               <button type="button" class="btn btn-sm" id="batch-dedup-btn" title="중복 바코드 행 제거">중복 제거</button>
               <button type="button" class="btn btn-sm" id="batch-export-csv-btn" title="현재 목록을 CSV로 저장">CSV 저장</button>
             </div>
@@ -2277,7 +2357,7 @@
             <textarea
               id="batch-prod-input"
               class="textarea compact mono"
-              placeholder="상품 바코드 한 줄씩 입력 (코드만 또는 코드, 상품명)&#10;예: 8801234567890, 생수 2L"
+              placeholder="상품 바코드 한 줄씩 입력 (코드만 또는 코드, 추가텍스트)&#10;예: 8801043014830"
               spellcheck="false"
             ></textarea>
           </div>
@@ -2295,7 +2375,7 @@
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <label class="check-label">
             <input type="checkbox" id="batch-use-dict" checked />
-            상품 사전에서 상품명 자동 채우기 (코드만 입력해도 상품명 표시)
+            공용 상품 사전 · 자동 조회 상품명 바코드에 적용
           </label>
           <label class="check-label">
             <input type="checkbox" id="batch-auto-enter" checked />
@@ -2636,7 +2716,7 @@
   <div id="dict-backdrop" role="dialog" aria-modal="true" aria-labelledby="dict-title">
     <div id="dict-drawer">
       <div class="drawer-header">
-        <h2 id="dict-title">상품 사전 · 자동 상품명 조회</h2>
+        <h2 id="dict-title">상품 사전 · 관리자 전용 등록</h2>
         <button type="button" class="btn-ghost" id="close-dict-btn" aria-label="상품 사전 닫기" style="font-size: 18px; padding: 4px 9px;">&times;</button>
       </div>
 
@@ -2647,7 +2727,7 @@
             <span class="api-badge partial" id="api-status-badge">확인 중...</span>
           </div>
           <div id="api-status-desc" style="font-size: 11.5px; line-height: 1.5; word-break: keep-all;">
-            바코드 입력 시 <strong>① 내 상품 사전 → ② 식약처 API → ③ OpenFoodFacts</strong> 순서로 상품명을 자동으로 찾습니다.
+            바코드 입력 시 <strong>① 공용 상품 사전 → ② 식약처 API → ③ OpenFoodFacts</strong> 순서로 상품명을 자동 조회해 바코드에 적용합니다.
           </div>
           <details class="api-guide-details" id="api-guide-details">
             <summary>식약처 무료 API 인증키 연결 방법 보기</summary>
@@ -2661,9 +2741,44 @@
           </details>
         </div>
 
-        <div class="rule-form-box">
+        <!-- Admin Authentication Box -->
+        <div class="admin-auth-box" id="admin-auth-box">
+          <div id="admin-login-view" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="api-status-head">
+              <strong style="color: var(--ink); font-size: 12.5px;">🔒 관리자 전용 수동 등록</strong>
+              <span class="api-badge" id="admin-status-badge">잠김</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--ink-2); line-height: 1.45; word-break: keep-all;">
+              인식되지 않는 바코드의 수동 등록·수정·삭제는 <strong>관리자만</strong> 가능합니다. 등록된 상품은 모든 사용자에게 자동 적용됩니다.
+            </div>
+            <form id="admin-login-form" class="admin-login-row">
+              <input type="password" id="admin-password-input" class="input" placeholder="관리자 비밀번호 입력" autocomplete="current-password" style="flex: 1;" />
+              <button type="submit" class="btn btn-sm btn-primary" id="admin-login-btn" style="white-space: nowrap;">관리자 로그인</button>
+            </form>
+            <details class="api-guide-details hidden" id="admin-setup-guide">
+              <summary>관리자 비밀번호(ADMIN_PASSWORD) 설정 방법</summary>
+              <div class="api-guide-body">
+                <ol>
+                  <li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong></li>
+                  <li>Type: <code>Secret</code>, Variable name: <code>ADMIN_PASSWORD</code>, Value: 원하는 관리자 비밀번호 입력 후 <strong>Save</strong></li>
+                </ol>
+              </div>
+            </details>
+          </div>
+
+          <div id="admin-active-view" class="hidden" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <strong style="color: var(--success); font-size: 12.5px;">🔓 관리자 모드 로그인됨</strong>
+              <span style="font-size: 11.5px; color: var(--ink-2);">수동 등록·수정·삭제한 상품은 모든 사용자에게 자동 반영됩니다.</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="admin-logout-btn" style="white-space: nowrap;">로그아웃</button>
+          </div>
+        </div>
+
+        <!-- Admin-only Manual Registration Form -->
+        <div class="rule-form-box hidden" id="dict-admin-form-box">
           <div class="section-head">
-            <h3 class="section-title" id="dict-form-heading">상품 바코드 등록 / 수정</h3>
+            <h3 class="section-title" id="dict-form-heading">미등록 상품 수동 등록 / 수정 (관리자)</h3>
             <div class="chip-row">
               <button type="button" class="chip accent" id="dict-open-photo-btn">사진으로 인식</button>
               <button type="button" class="btn-ghost btn-sm hidden" id="dict-cancel-edit-btn">취소</button>
@@ -2679,36 +2794,38 @@
           </div>
 
           <div class="field">
-            <label for="dict-name-input">상품명 (바코드에 표시될 이름)</label>
+            <label for="dict-name-input">상품명 (모든 사용자 바코드에 자동 표시 · 수정 불가)</label>
             <input type="text" id="dict-name-input" class="input" placeholder="예: 오늘차림 한돈 양념 불고기 600g" autocomplete="off" />
           </div>
 
-          <button type="button" class="btn btn-primary" id="dict-save-btn">상품 사전에 저장</button>
+          <button type="button" class="btn btn-primary" id="dict-save-btn">공용 상품 사전에 저장</button>
         </div>
 
-        <details class="panel-details">
+        <!-- Admin-only Bulk Import -->
+        <details class="panel-details hidden" id="dict-admin-bulk-box">
           <summary>
-            <span>엑셀 · CSV 여러 개 한 번에 등록</span>
+            <span>엑셀 · CSV 여러 개 한 번에 등록 (관리자)</span>
             <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </summary>
           <div class="details-body" style="margin-top: 8px; gap: 8px;">
             <textarea id="dict-bulk-input" class="textarea compact mono" placeholder="엑셀(바코드 / 상품명 2열) 복사·붙여넣기 또는 쉼표(,)로 입력&#10;예:&#10;8809143483218, 오늘차림 한돈 양념 불고기 600g&#10;8801056070809, 생수 2L 6입"></textarea>
-            <button type="button" class="btn btn-sm btn-primary" id="dict-bulk-save-btn">일괄 저장하기</button>
+            <button type="button" class="btn btn-sm btn-primary" id="dict-bulk-save-btn">공용 사전에 일괄 저장</button>
           </div>
         </details>
 
+        <!-- Shared Product List (Read-only for regular users; Edit/Delete unlocked for Admin) -->
         <div class="field" style="gap: 8px;">
           <div class="field-label-row">
-            <label style="font-size: 13px; color: var(--ink);">저장된 상품 목록 (<span id="dict-list-count">0</span>개)</label>
+            <label style="font-size: 13px; color: var(--ink);">등록된 공용 상품 (<span id="dict-list-count">0</span>개)</label>
             <input type="text" id="dict-search-input" class="input" placeholder="바코드·상품명 검색..." style="width: 170px; padding: 5px 9px; font-size: 12px;" />
           </div>
           <div class="dict-list" id="dict-list"></div>
         </div>
       </div>
 
-      <div class="drawer-footer">
+      <div class="drawer-footer hidden" id="dict-admin-footer">
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="btn btn-sm" id="dict-export-csv-btn">CSV 내보내기</button>
           <button type="button" class="btn btn-sm" id="dict-export-json-btn">JSON 백업</button>
@@ -2750,29 +2867,36 @@
 
         <div class="field">
           <div class="field-label-row">
-            <label for="photo-code-input">인식된 바코드 번호 (직접 수정 가능)</label>
-            <button type="button" class="chip" id="photo-lookup-btn">상품명 조회</button>
+            <label for="photo-code-input">인식된 바코드 번호</label>
+            <button type="button" class="chip" id="photo-lookup-btn">상품명 재조회</button>
           </div>
           <input type="text" id="photo-code-input" class="input mono" placeholder="예: 8809143483218" spellcheck="false" autocomplete="off" />
         </div>
 
         <div class="field">
-          <label for="photo-name-input">상품명 (사전·API 자동 조회 또는 직접 입력)</label>
-          <input type="text" id="photo-name-input" class="input" placeholder="상품명을 입력해 두면 다음부터 자동 표시됩니다" autocomplete="off" />
+          <label>인식된 상품명 (바코드에 자동 적용 · 수정 불가)</label>
+          <div id="photo-name-readonly" class="product-readonly-box empty">
+            <div class="product-readonly-main">
+              <span aria-hidden="true">🔒</span>
+              <span id="photo-name-readonly-text">사진을 선택하면 상품명이 자동으로 조회됩니다.</span>
+            </div>
+            <span id="photo-name-readonly-source" class="dict-source hidden"></span>
+          </div>
         </div>
 
-        <label class="check-label">
-          <input type="checkbox" id="photo-save-dict" checked />
-          내 상품 사전에 함께 저장 (다음부터 바코드만 입력해도 상품명 자동 표시)
-        </label>
+        <!-- Admin-only Manual Registration inside Photo Modal -->
+        <div id="photo-admin-register-box" class="photo-admin-box hidden">
+          <label for="photo-admin-name-input" style="font-size: 12px; font-weight: 700; color: #1d4ed8;">🔓 관리자 전용: 미등록 상품명 수동 등록 / 수정</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="photo-admin-name-input" class="input" placeholder="상품명 입력 후 저장 (모든 사용자에게 자동 적용)" autocomplete="off" style="flex: 1;" />
+            <button type="button" class="btn btn-sm btn-primary" id="photo-admin-save-btn" style="white-space: nowrap;">공용 저장</button>
+          </div>
+        </div>
       </div>
 
       <div class="drawer-footer">
         <button type="button" class="btn btn-sm" id="photo-apply-batch-btn">여러 개 생성에 추가</button>
-        <div style="display: flex; gap: 6px;">
-          <button type="button" class="btn btn-sm" id="photo-save-only-btn">사전에만 저장</button>
-          <button type="button" class="btn btn-sm btn-primary" id="photo-apply-single-btn">바코드에 바로 적용</button>
-        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="photo-apply-single-btn">바코드에 바로 적용</button>
       </div>
     </div>
   </div>
@@ -2968,7 +3092,7 @@
       const STORAGE_KEY = 'dj1_barcode_studio_v31';
       const RECENT_KEY = 'dj1_barcode_recent_v31';
       const FAIL_LOG_KEY = 'dj1_tote_fail_log_v31';
-      const PRODUCT_DICT_KEY = 'dj1_product_dict_v1';
+      const LOOKUP_CACHE_KEY = 'dj1_lookup_cache_v2';
       const MM_TO_PX = 96 / 25.4;
 
       const PAPER_PRESETS = {
@@ -3062,16 +3186,16 @@
         try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch {}
       }
 
-      function loadProductDict() {
+      function loadApiCache() {
         try {
-          const raw = localStorage.getItem(PRODUCT_DICT_KEY);
+          const raw = localStorage.getItem(LOOKUP_CACHE_KEY);
           const obj = raw ? JSON.parse(raw) : {};
           return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
         } catch { return {}; }
       }
 
-      function saveProductDict() {
-        try { localStorage.setItem(PRODUCT_DICT_KEY, JSON.stringify(state.productDict)); } catch {}
+      function saveApiCache() {
+        try { localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(state.apiCache)); } catch {}
       }
 
       function formatDateStr(ts) {
@@ -3098,10 +3222,20 @@
         settings: loadSettings(),
         recent: loadRecent(),
         failLogs: loadFailLogs(),
-        productDict: loadProductDict(),
-        apiStatus: { checked: false, foodApiConfigured: false, offline: false },
+        serverDict: {},         // Shared admin-managed product dictionary from Cloudflare KV
+        apiCache: loadApiCache(), // Read-only cache of external API lookup results
+        apiStatus: {
+          checked: false,
+          foodApiConfigured: false,
+          adminConfigured: false,
+          kvConfigured: false,
+          isAdmin: false,
+          offline: false
+        },
         editingDictCode: null,
-        singleTextAutoFilledForCode: null,
+        singleProductName: '',
+        singleProductSource: '',
+        singleTextIsSample: false,
         zoomMode: 'fit',
         editingRuleId: null,
         items: [],
@@ -3135,7 +3269,10 @@
         singlePhotoScanBtn: $('single-photo-scan-btn'),
         singleLookupBtn: $('single-lookup-btn'),
         singleLookupPill: $('single-lookup-pill'),
-        singleSaveDictBtn: $('single-save-dict-btn'),
+        singleAdminRegBtn: $('single-admin-reg-btn'),
+        singleProductReadonly: $('single-product-readonly'),
+        singleProductNameVal: $('single-product-name-val'),
+        singleProductSourceVal: $('single-product-source-val'),
         singleCode: $('single-code'),
         singleCodeClear: $('single-code-clear'),
         singleText: $('single-text'),
@@ -3265,6 +3402,18 @@
         apiStatusBadge: $('api-status-badge'),
         apiStatusDesc: $('api-status-desc'),
         apiGuideDetails: $('api-guide-details'),
+        adminAuthBox: $('admin-auth-box'),
+        adminLoginView: $('admin-login-view'),
+        adminActiveView: $('admin-active-view'),
+        adminStatusBadge: $('admin-status-badge'),
+        adminLoginForm: $('admin-login-form'),
+        adminPasswordInput: $('admin-password-input'),
+        adminLoginBtn: $('admin-login-btn'),
+        adminLogoutBtn: $('admin-logout-btn'),
+        adminSetupGuide: $('admin-setup-guide'),
+        dictAdminFormBox: $('dict-admin-form-box'),
+        dictAdminBulkBox: $('dict-admin-bulk-box'),
+        dictAdminFooter: $('dict-admin-footer'),
         dictFormHeading: $('dict-form-heading'),
         dictOpenPhotoBtn: $('dict-open-photo-btn'),
         dictCancelEditBtn: $('dict-cancel-edit-btn'),
@@ -3293,10 +3442,13 @@
         photoScanStatus: $('photo-scan-status'),
         photoLookupBtn: $('photo-lookup-btn'),
         photoCodeInput: $('photo-code-input'),
-        photoNameInput: $('photo-name-input'),
-        photoSaveDict: $('photo-save-dict'),
+        photoNameReadonly: $('photo-name-readonly'),
+        photoNameReadonlyText: $('photo-name-readonly-text'),
+        photoNameReadonlySource: $('photo-name-readonly-source'),
+        photoAdminRegisterBox: $('photo-admin-register-box'),
+        photoAdminNameInput: $('photo-admin-name-input'),
+        photoAdminSaveBtn: $('photo-admin-save-btn'),
         photoApplyBatchBtn: $('photo-apply-batch-btn'),
-        photoSaveOnlyBtn: $('photo-save-only-btn'),
         photoApplySingleBtn: $('photo-apply-single-btn'),
 
         toastContainer: $('toast-container')
@@ -3390,14 +3542,15 @@
             errors.push({ line: idx + 1, code, sourceLabel, message: check.error });
           } else {
             const matched = matchRule(code);
-            if (!text && useProductDict) {
-              const dictEntry = getProductFromDict(code);
-              if (dictEntry && dictEntry.name) text = dictEntry.name;
+            let productName = '';
+            if (!matched && useProductDict) {
+              const known = getKnownProduct(code);
+              if (known && known.name) productName = known.name;
             }
             const rule = matched || (applyProdBadge ? PRODUCT_BADGE_RULE : null);
             const isRuleMatched = !!matched;
             for (let c = 0; c < copies; c++) {
-              items.push({ code, text, rule, isRuleMatched });
+              items.push({ code, productName, text, rule, isRuleMatched });
             }
           }
         });
@@ -3439,20 +3592,47 @@
           els.singleTextClear.classList.toggle('hidden', !els.singleText.value);
 
           const rule = matchRule(code);
+          let productName = '';
+          let productSource = '';
+          if (!rule && code) {
+            const known = getKnownProduct(code);
+            if (known && known.name) {
+              productName = known.name;
+              productSource = known.source || '';
+            } else if (state.singleProductName) {
+              productName = state.singleProductName;
+              productSource = state.singleProductSource || '';
+            }
+          }
+
+          if (els.singleProductReadonly) {
+            if (productName) {
+              els.singleProductNameVal.textContent = productName;
+              els.singleProductSourceVal.textContent = productSource || '자동 조회';
+              els.singleProductReadonly.classList.remove('hidden');
+            } else {
+              els.singleProductReadonly.classList.add('hidden');
+            }
+          }
+
+          if (els.singleAdminRegBtn) {
+            const showAdminReg = Boolean(state.apiStatus.isAdmin && code && !rule);
+            els.singleAdminRegBtn.classList.toggle('hidden', !showAdminReg);
+            els.singleAdminRegBtn.textContent = productName ? '관리자 수정' : '+ 관리자 등록';
+          }
+
           if (rule) {
             els.singleRulePill.textContent = `규칙 적용: ${rule.badgeText}`;
             els.singleRulePill.classList.remove('hidden');
             els.singleTextPosHint.textContent = '배지 규칙에 따라 바코드 하단에 표시';
           } else {
             els.singleRulePill.classList.add('hidden');
-            els.singleTextPosHint.textContent =
-              state.settings.style.textPos === 'bottom' ? '바코드 하단에 표시' : '바코드 상단에 표시';
-          }
-
-          if (els.singleSaveDictBtn) {
-            const existing = code ? getProductFromDict(code) : null;
-            const canSaveDict = Boolean(code && text && !rule && (!existing || existing.name !== text));
-            els.singleSaveDictBtn.classList.toggle('hidden', !canSaveDict);
+            if (productName) {
+              els.singleTextPosHint.textContent = '바코드 하단에 표시';
+            } else {
+              els.singleTextPosHint.textContent =
+                state.settings.style.textPos === 'bottom' ? '바코드 하단에 표시' : '바코드 상단에 표시';
+            }
           }
 
           if (!code) {
@@ -3466,7 +3646,7 @@
             } else {
               els.singleErrorBox.classList.add('hidden');
               for (let c = 0; c < copies; c++) {
-                items.push({ code, text, rule, isRuleMatched: !!rule });
+                items.push({ code, productName, text, rule, isRuleMatched: !!rule });
               }
             }
           }
@@ -3641,17 +3821,30 @@
           }
           topEl.textContent = item.rule.badgeText;
 
-          if (item.text) {
+          const subLine = item.productName && item.text
+            ? `${item.productName} · ${item.text}`
+            : (item.productName || item.text);
+          if (subLine) {
             bottomEl = document.createElement('div');
             bottomEl.className = 'label-extra-text';
             bottomEl.style.fontSize = `${Math.max(11, Math.round(extraPx * 0.85))}px`;
-            bottomEl.textContent = item.text;
+            bottomEl.textContent = subLine;
           }
-        } else if (item.text) {
+        } else if (item.productName && item.text) {
+          topEl = document.createElement('div');
+          topEl.className = 'label-extra-text';
+          topEl.style.fontSize = `${extraPx}px`;
+          topEl.textContent = item.productName;
+
+          bottomEl = document.createElement('div');
+          bottomEl.className = 'label-extra-text';
+          bottomEl.style.fontSize = `${Math.max(11, Math.round(extraPx * 0.85))}px`;
+          bottomEl.textContent = item.text;
+        } else if (item.productName || item.text) {
           const textEl = document.createElement('div');
           textEl.className = 'label-extra-text';
           textEl.style.fontSize = `${extraPx}px`;
-          textEl.textContent = item.text;
+          textEl.textContent = item.productName || item.text;
           if (style.textPos === 'bottom') bottomEl = textEl;
           else topEl = textEl;
         }
@@ -3961,10 +4154,17 @@
           topType = 'badge';
           topText = item.rule.badgeText;
           topStyle = item.rule.badgeStyle || 'box';
-          bottomText = item.text || '';
-        } else if (item.text) {
-          if (style.textPos === 'bottom') bottomText = item.text;
-          else { topType = 'text'; topText = item.text; }
+          bottomText = item.productName && item.text
+            ? `${item.productName} · ${item.text}`
+            : (item.productName || item.text || '');
+        } else if (item.productName && item.text) {
+          topType = 'text';
+          topText = item.productName;
+          bottomText = item.text;
+        } else if (item.productName || item.text) {
+          const singleLine = item.productName || item.text;
+          if (style.textPos === 'bottom') bottomText = singleLine;
+          else { topType = 'text'; topText = singleLine; }
         }
 
         const probe = document.createElement('canvas').getContext('2d');
@@ -3986,7 +4186,7 @@
 
         let bottomH = 0, bottomW = 0;
         if (bottomText) {
-          const bSize = topType === 'badge' ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
+          const bSize = topText ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
           probe.font = `700 ${bSize}px ${sansFont}`;
           bottomW = Math.ceil(probe.measureText(bottomText).width) + 8;
           bottomH = Math.ceil(bSize * 1.35);
@@ -4066,7 +4266,7 @@
 
         if (L.bottomText) {
           y += L.gap;
-          const bSize = L.topType === 'badge' ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
+          const bSize = L.topText ? Math.max(12, Math.round(style.extraSize * 0.85)) : style.extraSize;
           ctx.font = `700 ${bSize}px ${L.sansFont}`;
           ctx.fillStyle = '#000000';
           ctx.fillText(L.bottomText, cx, y + L.bottomH / 2);
@@ -4269,11 +4469,12 @@
             clearTimeout(singleLookupTimer);
             els.singleCode.value = item.code;
             els.singleText.value = item.text || '';
-            state.singleTextAutoFilledForCode = item.text ? item.code : null;
-            state.singleTextManualForCode = null;
+            state.singleTextIsSample = false;
+            state.singleProductName = '';
+            state.singleProductSource = '';
             setSingleLookupPill('');
             if (typeof singleScannerHook !== 'undefined') singleScannerHook.syncValue();
-            if (!item.text) onSingleCodeChanged();
+            onSingleCodeChanged({ immediate: true });
             renderPreview();
           });
           els.recentChips.appendChild(btn);
@@ -4281,20 +4482,15 @@
       }
 
       function loadBatchProdSample() {
+        const lines = [
+          '8801043014830',
+          '8801056070809, A구역',
+          '8801115114154'
+        ].join('\n');
         if (state.batchSubMode === 'split') {
-          els.batchProdInput.value = [
-            '8801043014830, 신라면 멀티팩',
-            '8801115114154, 서울우유 1L',
-            '8801056070809, 삼다수 2L 6입',
-            '8809551880123, 물티슈 100매'
-          ].join('\n');
+          els.batchProdInput.value = lines;
         } else {
-          els.batchInput.value = [
-            '8801043014830, 신라면 멀티팩',
-            '8801115114154, 서울우유 1L',
-            '8801056070809, 삼다수 2L 6입',
-            '8809551880123, 물티슈 100매'
-          ].join('\n');
+          els.batchInput.value = lines;
         }
         renderPreview();
       }
@@ -4306,15 +4502,15 @@
             '182-RCRT1-1-102, 대전1 B구역'
           ].join('\n');
           els.batchProdInput.value = [
-            '8801043014830, 신라면 멀티팩',
-            '8801056070809, 삼다수 2L 6입'
+            '8801043014830',
+            '8801056070809, 2박스'
           ].join('\n');
         } else {
           els.batchInput.value = [
             '182-RCRT1-1-101, 대전1 A구역 토트',
             '182-RCRT1-1-102, 대전1 B구역 토트',
-            '8801043014830, 신라면 멀티팩',
-            '8801056070809, 삼다수 2L 6입'
+            '8801043014830',
+            '8801056070809, 2박스'
           ].join('\n');
         }
         renderPreview();
@@ -4582,14 +4778,32 @@
       // Single mode
       const singleScannerHook = attachSingleScannerAutoReplace(els.singleCode);
       els.singleCode.addEventListener('input', () => onSingleCodeChanged());
-      els.singleText.addEventListener('input', () => { state.singleTextAutoFilledForCode = null; state.singleTextManualForCode = normalizeProductCode(els.singleCode.value); renderPreview(); });
-      els.singleCodeClear.addEventListener('click', () => { els.singleCode.value = ''; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); els.singleCode.focus(); });
-      els.singleTextClear.addEventListener('click', () => { els.singleText.value = ''; state.singleTextAutoFilledForCode = null; state.singleTextManualForCode = null; renderPreview(); els.singleText.focus(); });
+      els.singleText.addEventListener('input', () => { state.singleTextIsSample = false; renderPreview(); });
+      els.singleCodeClear.addEventListener('click', () => { els.singleCode.value = ''; state.singleProductName = ''; state.singleProductSource = ''; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); els.singleCode.focus(); });
+      els.singleTextClear.addEventListener('click', () => { els.singleText.value = ''; state.singleTextIsSample = false; renderPreview(); els.singleText.focus(); });
       els.singleCopies.addEventListener('input', renderPreview);
       els.copiesDec.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) - 1, 1, 50)); renderPreview(); });
       els.copiesInc.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) + 1, 1, 50)); renderPreview(); });
-      els.singleSampleTote.addEventListener('click', () => { els.singleCode.value = '182-RCRT1-1-111'; els.singleText.value = '대전1 A구역 토트'; state.singleTextAutoFilledForCode = '182-RCRT1-1-111'; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); });
-      els.singleSampleProd.addEventListener('click', () => { els.singleCode.value = '8801043014830'; els.singleText.value = '신라면 멀티팩 5입'; state.singleTextAutoFilledForCode = '8801043014830'; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); });
+      els.singleSampleTote.addEventListener('click', () => {
+        els.singleCode.value = '182-RCRT1-1-111';
+        els.singleText.value = '대전1 A구역 토트';
+        state.singleTextIsSample = true;
+        state.singleProductName = '';
+        state.singleProductSource = '';
+        singleScannerHook.syncValue();
+        onSingleCodeChanged();
+        renderPreview();
+      });
+      els.singleSampleProd.addEventListener('click', () => {
+        els.singleCode.value = '8801043014830';
+        els.singleText.value = '';
+        state.singleTextIsSample = false;
+        state.singleProductName = window.location.protocol === 'file:' ? '신라면' : '';
+        state.singleProductSource = window.location.protocol === 'file:' ? '예시' : '';
+        singleScannerHook.syncValue();
+        onSingleCodeChanged({ immediate: true });
+        renderPreview();
+      });
       els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecentChips(); });
 
       // Batch mode
@@ -4845,8 +5059,9 @@
           clearTimeout(singleLookupTimer);
           els.singleCode.value = entry.code;
           els.singleText.value = entry.memo || '';
-          state.singleTextAutoFilledForCode = entry.memo ? entry.code : null;
-          state.singleTextManualForCode = null;
+          state.singleTextIsSample = false;
+          state.singleProductName = '';
+          state.singleProductSource = '';
           setSingleLookupPill('');
           els.singleCopies.value = '1';
           if (typeof singleScannerHook !== 'undefined') singleScannerHook.syncValue();
@@ -5207,7 +5422,7 @@
       }
 
       /* =========================================================================
-       * 14B. Product Dictionary, FoodSafetyKorea API Lookup & Photo Scanner
+       * 14B. Shared Product Dictionary (Admin KV), FoodSafetyKorea API & Photo Scanner
        * ========================================================================= */
       function normalizeProductCode(raw) {
         return String(raw || '').trim();
@@ -5218,58 +5433,121 @@
         return /^\d{8,18}$/.test(clean);
       }
 
-      function getProductFromDict(code) {
+      function getKnownProduct(code) {
         const key = normalizeProductCode(code);
         if (!key) return null;
-        if (state.productDict[key]) return state.productDict[key];
         const digitsOnly = key.replace(/[\s-]/g, '');
-        if (digitsOnly && state.productDict[digitsOnly]) return state.productDict[digitsOnly];
+
+        // Priority 1: Admin-registered shared dictionary (server KV)
+        if (state.serverDict[key] && state.serverDict[key].name) {
+          return { name: state.serverDict[key].name, source: '관리자 등록', fromServer: true };
+        }
+        if (digitsOnly && state.serverDict[digitsOnly] && state.serverDict[digitsOnly].name) {
+          return { name: state.serverDict[digitsOnly].name, source: '관리자 등록', fromServer: true };
+        }
+
+        // Priority 2: Read-only external API lookup cache (식약처 / OpenFoodFacts)
+        if (digitsOnly && state.apiCache[digitsOnly] && state.apiCache[digitsOnly].name) {
+          return {
+            name: state.apiCache[digitsOnly].name,
+            source: state.apiCache[digitsOnly].source || '자동 조회',
+            fromCache: true
+          };
+        }
         return null;
       }
 
-      function setProductInDict(code, name, source = '직접 등록') {
-        const key = normalizeProductCode(code);
+      function cacheExternalLookup(code, name, source) {
+        const digits = normalizeProductCode(code).replace(/[\s-]/g, '');
         const cleanName = String(name || '').trim();
-        if (!key || !cleanName) return false;
-        state.productDict[key] = {
-          name: cleanName,
-          source: source || '직접 등록',
-          updatedAt: Date.now()
-        };
-        saveProductDict();
-        updateDictCountBadge();
-        renderProductDictList();
-        return true;
+        if (!digits || !cleanName) return;
+        state.apiCache[digits] = { name: cleanName, source: source || '자동 조회', updatedAt: Date.now() };
+        saveApiCache();
       }
 
-      function deleteProductFromDict(code) {
+      function purgeCodeFromCaches(code) {
         const key = normalizeProductCode(code);
-        if (!key || !state.productDict[key]) return;
-        delete state.productDict[key];
-        saveProductDict();
-        updateDictCountBadge();
-        renderProductDictList();
+        const digits = key.replace(/[\s-]/g, '');
+        if (key) {
+          delete state.apiCache[key];
+          apiLookupMemoryCache.delete(key);
+        }
+        if (digits) {
+          delete state.apiCache[digits];
+          apiLookupMemoryCache.delete(digits);
+        }
+        saveApiCache();
       }
 
       function updateDictCountBadge() {
-        const count = Object.keys(state.productDict).length;
+        const count = Object.keys(state.serverDict).length;
         if (els.dictCountBadge) els.dictCountBadge.textContent = String(count);
         if (els.dictListCount) els.dictListCount.textContent = String(count);
       }
 
       function resetDictForm() {
         state.editingDictCode = null;
-        els.dictFormHeading.textContent = '상품 바코드 등록 / 수정';
-        els.dictSaveBtn.textContent = '상품 사전에 저장';
-        els.dictCancelEditBtn.classList.add('hidden');
-        els.dictCodeInput.value = '';
-        els.dictNameInput.value = '';
+        if (els.dictFormHeading) els.dictFormHeading.textContent = '미등록 상품 수동 등록 / 수정 (관리자)';
+        if (els.dictSaveBtn) els.dictSaveBtn.textContent = '공용 상품 사전에 저장';
+        if (els.dictCancelEditBtn) els.dictCancelEditBtn.classList.add('hidden');
+        if (els.dictCodeInput) els.dictCodeInput.value = '';
+        if (els.dictNameInput) els.dictNameInput.value = '';
       }
 
-      function openDictDrawer() {
+      function syncAdminUI() {
+        const isAdmin = !!state.apiStatus.isAdmin;
+        const adminConfigured = !!state.apiStatus.adminConfigured;
+        const offline = !!state.apiStatus.offline;
+
+        if (els.adminAuthBox) els.adminAuthBox.classList.toggle('unlocked', isAdmin);
+        if (els.adminLoginView) els.adminLoginView.classList.toggle('hidden', isAdmin);
+        if (els.adminActiveView) els.adminActiveView.classList.toggle('hidden', !isAdmin);
+
+        if (els.adminStatusBadge) {
+          if (offline) {
+            els.adminStatusBadge.className = 'api-badge';
+            els.adminStatusBadge.textContent = '로컬 모드';
+          } else if (!adminConfigured) {
+            els.adminStatusBadge.className = 'api-badge partial';
+            els.adminStatusBadge.textContent = '비밀번호 미설정';
+          } else {
+            els.adminStatusBadge.className = 'api-badge';
+            els.adminStatusBadge.textContent = '잠김';
+          }
+        }
+        if (els.adminSetupGuide) {
+          els.adminSetupGuide.classList.toggle('hidden', isAdmin || offline || adminConfigured);
+        }
+
+        if (els.dictAdminFormBox) els.dictAdminFormBox.classList.toggle('hidden', !isAdmin);
+        if (els.dictAdminBulkBox) els.dictAdminBulkBox.classList.toggle('hidden', !isAdmin);
+        if (els.dictAdminFooter) els.dictAdminFooter.classList.toggle('hidden', !isAdmin);
+        if (els.photoAdminRegisterBox) els.photoAdminRegisterBox.classList.toggle('hidden', !isAdmin);
+
         renderProductDictList();
+        renderPreview();
+      }
+
+      function openDictDrawer(prefillCode = '') {
+        syncAdminUI();
+        if (window.location.protocol !== 'file:') fetchSharedDict();
         els.dictBackdrop.classList.add('open');
-        setTimeout(() => els.dictCodeInput.focus(), 50);
+        if (state.apiStatus.isAdmin && prefillCode && els.dictCodeInput) {
+          els.dictCodeInput.value = prefillCode;
+          const existing = state.serverDict[prefillCode];
+          if (existing && existing.name) {
+            state.editingDictCode = prefillCode;
+            els.dictFormHeading.textContent = '상품 정보 수정 (관리자)';
+            els.dictSaveBtn.textContent = '수정 저장';
+            els.dictCancelEditBtn.classList.remove('hidden');
+            els.dictNameInput.value = existing.name;
+          }
+          setTimeout(() => els.dictNameInput.focus(), 50);
+        } else if (state.apiStatus.isAdmin && els.dictCodeInput) {
+          setTimeout(() => els.dictCodeInput.focus(), 50);
+        } else if (els.adminPasswordInput && state.apiStatus.adminConfigured) {
+          setTimeout(() => els.adminPasswordInput.focus(), 50);
+        }
       }
 
       function closeDictDrawer() {
@@ -5279,8 +5557,9 @@
 
       function renderProductDictList() {
         if (!els.dictList) return;
+        const isAdmin = !!state.apiStatus.isAdmin;
         const q = (els.dictSearchInput ? els.dictSearchInput.value : '').trim().toLowerCase();
-        const entries = Object.entries(state.productDict)
+        const entries = Object.entries(state.serverDict)
           .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
         updateDictCountBadge();
 
@@ -5295,7 +5574,9 @@
           const empty = document.createElement('div');
           empty.className = 'dict-empty';
           empty.textContent = entries.length === 0
-            ? '등록된 상품이 아직 없습니다. 위에서 바코드와 상품명을 등록하거나 사진 인식·엑셀 붙여넣기로 추가하세요.'
+            ? (isAdmin
+                ? '등록된 공용 상품이 아직 없습니다. 위 관리자 등록 폼에서 미등록 바코드와 상품명을 추가하세요.'
+                : '관리자가 수동 등록한 공용 상품이 아직 없습니다. 식약처·OpenFoodFacts 상품은 바코드 입력 시 자동 조회됩니다.')
             : '검색 조건에 맞는 상품이 없습니다.';
           els.dictList.appendChild(empty);
           return;
@@ -5305,16 +5586,19 @@
         filtered.slice(0, 150).forEach(([code, info]) => {
           const item = document.createElement('div');
           item.className = 'dict-item';
+          const adminBtns = isAdmin
+            ? `<button type="button" class="btn btn-sm" data-dict-edit="${escapeXml(code)}">수정</button>
+               <button type="button" class="btn btn-sm btn-danger-soft" data-dict-del="${escapeXml(code)}">삭제</button>`
+            : '';
           item.innerHTML = `
             <div class="dict-item-top">
               <span class="dict-code">${escapeXml(code)}</span>
-              <span class="dict-source">${escapeXml(info.source || '직접 등록')}</span>
+              <span class="dict-source">🔒 관리자 등록</span>
             </div>
             <div class="dict-name">${escapeXml(info.name)}</div>
             <div class="dict-item-actions">
-              <button type="button" class="btn btn-sm" data-dict-apply="${escapeXml(code)}">바코드 생성</button>
-              <button type="button" class="btn btn-sm" data-dict-edit="${escapeXml(code)}">수정</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-dict-del="${escapeXml(code)}">삭제</button>
+              <button type="button" class="btn btn-sm" data-dict-apply="${escapeXml(code)}">바코드 적용</button>
+              ${adminBtns}
             </div>
           `;
           frag.appendChild(item);
@@ -5322,9 +5606,122 @@
         els.dictList.appendChild(frag);
       }
 
-      function bulkImportProductLines(rawText, source = '엑셀 일괄') {
+      async function fetchSharedDict() {
+        if (window.location.protocol === 'file:') return;
+        try {
+          const res = await fetch('/api/dict', {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.ok && data.items && typeof data.items === 'object') {
+            state.serverDict = data.items;
+            if (typeof data.kvConfigured === 'boolean') {
+              state.apiStatus.kvConfigured = data.kvConfigured;
+              updateApiStatusUI();
+            }
+            updateDictCountBadge();
+            renderProductDictList();
+            // Refresh current single barcode if it matches an updated server entry
+            const curCode = normalizeProductCode(els.singleCode.value);
+            if (curCode && !matchRule(curCode)) {
+              const known = getKnownProduct(curCode);
+              if (known && known.fromServer) {
+                state.singleProductName = known.name;
+                state.singleProductSource = known.source;
+              }
+            }
+            renderPreview();
+          }
+        } catch {
+          // Non-fatal in offline environments
+        }
+      }
+
+      async function adminUpsertServerDict(payload) {
+        if (!state.apiStatus.isAdmin) {
+          showToast('관리자 로그인 후에만 등록할 수 있습니다.', 'error');
+          return { ok: false };
+        }
+        try {
+          const res = await fetch('/api/dict', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            state.apiStatus.isAdmin = false;
+            syncAdminUI();
+            showToast('관리자 세션이 만료되었습니다. 다시 로그인해 주세요.', 'error');
+            return { ok: false };
+          }
+          if (!res.ok || !data.ok) {
+            showToast(data.error || '저장에 실패했습니다.', 'error');
+            return { ok: false };
+          }
+          state.serverDict = data.items || {};
+          if (payload.code) purgeCodeFromCaches(payload.code);
+          if (payload.prevCode) purgeCodeFromCaches(payload.prevCode);
+          if (Array.isArray(payload.entries)) {
+            payload.entries.forEach(r => r && r.code && purgeCodeFromCaches(r.code));
+          }
+          if (payload.clearAll || payload.replaceAll) {
+            apiLookupMemoryCache.clear();
+          }
+          updateDictCountBadge();
+          renderProductDictList();
+          renderPreview();
+          return data;
+        } catch {
+          showToast('서버와 통신하지 못했습니다.', 'error');
+          return { ok: false };
+        }
+      }
+
+      async function adminDeleteServerDict(code) {
+        if (!state.apiStatus.isAdmin) {
+          showToast('관리자 로그인 후에만 삭제할 수 있습니다.', 'error');
+          return { ok: false };
+        }
+        try {
+          const res = await fetch(`/api/dict?code=${encodeURIComponent(code)}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            state.apiStatus.isAdmin = false;
+            syncAdminUI();
+            showToast('관리자 세션이 만료되었습니다. 다시 로그인해 주세요.', 'error');
+            return { ok: false };
+          }
+          if (!res.ok || !data.ok) {
+            showToast(data.error || '삭제에 실패했습니다.', 'error');
+            return { ok: false };
+          }
+          state.serverDict = data.items || {};
+          purgeCodeFromCaches(code);
+          if (normalizeProductCode(els.singleCode.value) === code) {
+            state.singleProductName = '';
+            state.singleProductSource = '';
+          }
+          updateDictCountBadge();
+          renderProductDictList();
+          renderPreview();
+          return data;
+        } catch {
+          showToast('서버와 통신하지 못했습니다.', 'error');
+          return { ok: false };
+        }
+      }
+
+      function parseBulkProductEntries(rawText) {
         const lines = String(rawText || '').split(/\r?\n/);
-        let count = 0;
+        const entries = [];
         lines.forEach((rawLine, idx) => {
           const line = rawLine.trim();
           if (!line) return;
@@ -5333,56 +5730,71 @@
           const name = String(cols[1] || '').trim();
           if (!code || !name) return;
           if (idx === 0 && (code === '바코드' || code.toLowerCase() === 'barcode' || code.toLowerCase() === 'code')) return;
-          state.productDict[code] = { name, source, updatedAt: Date.now() };
-          count++;
+          entries.push({ code, name });
         });
-        if (count > 0) {
-          saveProductDict();
-          updateDictCountBadge();
-          renderProductDictList();
-          renderPreview();
-        }
-        return count;
+        return entries;
       }
 
       async function checkLookupApiStatus() {
         if (window.location.protocol === 'file:') {
-          state.apiStatus = { checked: true, foodApiConfigured: false, offline: true };
+          state.apiStatus = {
+            checked: true,
+            foodApiConfigured: false,
+            adminConfigured: false,
+            kvConfigured: false,
+            isAdmin: false,
+            offline: true
+          };
           updateApiStatusUI();
+          syncAdminUI();
           return;
         }
         try {
-          const res = await fetch('/api/status', { headers: { Accept: 'application/json' } });
+          const res = await fetch('/api/status', {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
           if (!res.ok) throw new Error('status');
           const data = await res.json();
           state.apiStatus = {
             checked: true,
             foodApiConfigured: !!data.foodApiConfigured,
+            adminConfigured: !!data.adminConfigured,
+            kvConfigured: !!data.kvConfigured,
+            isAdmin: !!data.isAdmin,
             offline: false
           };
         } catch {
-          state.apiStatus = { checked: true, foodApiConfigured: false, offline: true };
+          state.apiStatus = {
+            checked: true,
+            foodApiConfigured: false,
+            adminConfigured: false,
+            kvConfigured: false,
+            isAdmin: false,
+            offline: true
+          };
         }
         updateApiStatusUI();
+        syncAdminUI();
       }
 
       function updateApiStatusUI() {
         if (!els.apiStatusBadge || !els.apiStatusDesc) return;
         if (state.apiStatus.offline) {
           els.apiStatusBadge.className = 'api-badge';
-          els.apiStatusBadge.textContent = '로컬 모드 (내 상품 사전 활성)';
-          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 <strong>내 상품 사전</strong>에서 상품명을 자동으로 채워줍니다. (<code>coupang-barcode.link</code> 배포 주소에서 식약처 API 자동 조회 작동)';
+          els.apiStatusBadge.textContent = '로컬 모드';
+          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 서버 API가 비활성화됩니다. <code>coupang-barcode.link</code> 배포 주소에서 식약처 API 및 공용 상품 사전이 동작합니다.';
           return;
         }
         if (state.apiStatus.foodApiConfigured) {
           els.apiStatusBadge.className = 'api-badge connected';
-          els.apiStatusBadge.textContent = '식약처 API 연결됨';
-          els.apiStatusDesc.innerHTML = '<strong>① 내 상품 사전 → ② 식약처(C005/I2570) → ③ OpenFoodFacts</strong> 순서로 바코드 상품명을 자동 조회합니다.';
+          els.apiStatusBadge.textContent = state.apiStatus.kvConfigured ? '식약처 · 공용 사전 연결됨' : '식약처 API 연결됨';
+          els.apiStatusDesc.innerHTML = '<strong>① 관리자 공용 사전 → ② 식약처(C005/I2570) → ③ OpenFoodFacts</strong> 순서로 상품명을 자동 조회해 바코드에 직접 적용합니다. (상품명 수정 불가)';
           if (els.apiGuideDetails) els.apiGuideDetails.classList.add('hidden');
         } else {
           els.apiStatusBadge.className = 'api-badge partial';
           els.apiStatusBadge.textContent = '식약처 키 미설정 · OpenFoodFacts 활성';
-          els.apiStatusDesc.innerHTML = '현재 <strong>내 상품 사전 + OpenFoodFacts</strong>가 동작 중입니다. 아래 안내대로 Cloudflare에 <code>FOOD_API_KEY</code>를 넣으면 <strong>식약처 국내 식품 DB</strong>까지 자동 조회됩니다.';
+          els.apiStatusDesc.innerHTML = '현재 <strong>공용 상품 사전 + OpenFoodFacts</strong>가 동작 중입니다. Cloudflare에 <code>FOOD_API_KEY</code>를 넣으면 <strong>식약처 국내 식품 DB</strong>까지 자동 조회됩니다.';
           if (els.apiGuideDetails) els.apiGuideDetails.classList.remove('hidden');
         }
       }
@@ -5393,28 +5805,27 @@
         const code = normalizeProductCode(rawCode);
         if (!code) return { found: false, reason: '바코드를 먼저 입력해 주세요.' };
 
+        const digits = code.replace(/[\s-]/g, '');
+
         if (!opts.skipDict) {
-          const local = getProductFromDict(code);
-          if (local) {
-            return { found: true, code, name: local.name, source: local.source || '내 상품 사전', fromDict: true };
+          const known = getKnownProduct(code);
+          if (known && (known.fromServer || !opts.bypassCache)) {
+            return { found: true, code, name: known.name, source: known.source, fromDict: true };
           }
         }
 
-        const digits = code.replace(/[\s-]/g, '');
-        if (!/^\d{8,18}$/.test(digits)) {
-          return { found: false, code, reason: '숫자 상품 바코드(8~18자리)만 외부 DB 조회가 가능합니다.' };
-        }
-
         if (window.location.protocol === 'file:') {
-          return { found: false, code: digits, reason: '로컬 파일 모드에서는 내 상품 사전만 조회됩니다.' };
+          return { found: false, code, reason: '로컬 파일 모드에서는 외부 조회를 사용할 수 없습니다.' };
         }
 
-        if (!opts.bypassCache && apiLookupMemoryCache.has(digits)) {
-          return apiLookupMemoryCache.get(digits);
+        const queryCode = isNumericProductBarcode(code) ? digits : code;
+        if (!opts.bypassCache && apiLookupMemoryCache.has(queryCode)) {
+          return apiLookupMemoryCache.get(queryCode);
         }
 
         try {
-          const res = await fetch(`/api/lookup?code=${encodeURIComponent(digits)}`, {
+          const res = await fetch(`/api/lookup?code=${encodeURIComponent(queryCode)}`, {
+            credentials: 'same-origin',
             headers: { Accept: 'application/json' }
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -5427,44 +5838,48 @@
           if (data && data.found && data.name) {
             const out = {
               found: true,
-              code: digits,
+              code: data.code || queryCode,
               name: data.name,
               brand: data.brand || '',
-              source: data.source || '외부 API',
+              source: data.source || '자동 조회',
               foodApiConfigured: !!data.foodApiConfigured
             };
-            apiLookupMemoryCache.set(digits, out);
-            if (opts.autoSave !== false) {
-              setProductInDict(digits, out.name, out.source);
+            apiLookupMemoryCache.set(queryCode, out);
+            if (out.source === '관리자 등록') {
+              state.serverDict[out.code] = { name: out.name, source: '관리자 등록', updatedAt: Date.now() };
+              updateDictCountBadge();
+            } else if (isNumericProductBarcode(out.code)) {
+              cacheExternalLookup(out.code, out.name, out.source);
             }
             return out;
           }
           const miss = {
             found: false,
-            code: digits,
+            code: queryCode,
             foodApiConfigured: !!(data && data.foodApiConfigured),
-            warning: data && data.warning ? data.warning : ''
+            warning: data && data.warning ? data.warning : '',
+            reason: data && data.reason ? data.reason : ''
           };
-          apiLookupMemoryCache.set(digits, miss);
+          apiLookupMemoryCache.set(queryCode, miss);
           return miss;
         } catch {
-          return { found: false, code: digits, reason: '조회 서버와 통신하지 못했습니다.' };
+          return { found: false, code: queryCode, reason: '조회 서버와 통신하지 못했습니다.' };
         }
       }
 
-      // Single Mode automatic dictionary + API lookup
+      // Single Mode automatic read-only product lookup (NEVER writes into #single-text!)
       let singleLookupTimer = null;
       let singleLookupSeq = 0;
 
       function setSingleLookupPill(text, mode = 'ok') {
         if (!els.singleLookupPill) return;
-        if (!text) {
+        if (!text || mode !== 'loading') {
           els.singleLookupPill.classList.add('hidden');
           els.singleLookupPill.classList.remove('loading');
           return;
         }
         els.singleLookupPill.textContent = text;
-        els.singleLookupPill.classList.toggle('loading', mode === 'loading');
+        els.singleLookupPill.classList.add('loading');
         els.singleLookupPill.classList.remove('hidden');
       }
 
@@ -5473,56 +5888,52 @@
         const code = normalizeProductCode(els.singleCode.value);
         const rule = matchRule(code);
 
-        if (!code || rule) {
-          setSingleLookupPill('');
-          if (state.singleTextAutoFilledForCode && state.singleTextAutoFilledForCode !== code) {
-            els.singleText.value = '';
-            state.singleTextAutoFilledForCode = null;
-            renderPreview();
-          }
-          return;
-        }
-
-        const local = getProductFromDict(code);
-        if (local) {
-          const canReplace = !els.singleText.value.trim() || state.singleTextManualForCode !== code;
-          if (canReplace || opts.forceFill) {
-            els.singleText.value = local.name;
-            state.singleTextAutoFilledForCode = code;
-            state.singleTextManualForCode = null;
-            renderPreview();
-          }
-          setSingleLookupPill(`사전: ${local.source || '저장됨'}`);
-          return;
-        }
-
-        // Clear stale auto-filled product name when switching to an unknown barcode
-        if (state.singleTextAutoFilledForCode && state.singleTextAutoFilledForCode !== code) {
+        // If user switched away from initial tote demo sample, clear ONLY the sample extra text
+        if (state.singleTextIsSample && code !== '182-RCRT1-1-111') {
           els.singleText.value = '';
-          state.singleTextAutoFilledForCode = null;
-          renderPreview();
+          state.singleTextIsSample = false;
         }
+
+        if (!code || rule) {
+          state.singleProductName = '';
+          state.singleProductSource = '';
+          setSingleLookupPill('');
+          renderPreview();
+          return;
+        }
+
+        const known = getKnownProduct(code);
+        if (known) {
+          state.singleProductName = known.name;
+          state.singleProductSource = known.source;
+          setSingleLookupPill(`${known.source} 적용됨`);
+          renderPreview();
+          return;
+        }
+
+        state.singleProductName = '';
+        state.singleProductSource = '';
         setSingleLookupPill('');
+        renderPreview();
 
         if (!isNumericProductBarcode(code) || window.location.protocol === 'file:') return;
 
         const reqSeq = ++singleLookupSeq;
         singleLookupTimer = setTimeout(async () => {
           setSingleLookupPill('상품명 조회 중...', 'loading');
-          const res = await lookupProductByCode(code, { autoSave: true });
+          const res = await lookupProductByCode(code);
           if (reqSeq !== singleLookupSeq || normalizeProductCode(els.singleCode.value) !== code) return;
 
           if (res.found) {
-            const canReplace = !els.singleText.value.trim() || state.singleTextManualForCode !== code;
-            if (canReplace || opts.forceFill) {
-              els.singleText.value = res.name;
-              state.singleTextAutoFilledForCode = code;
-              state.singleTextManualForCode = null;
-              renderPreview();
-            }
-            setSingleLookupPill(`${res.source} 자동 입력`);
+            state.singleProductName = res.name;
+            state.singleProductSource = res.source;
+            setSingleLookupPill(`${res.source} 적용됨`);
+            renderPreview();
           } else {
+            state.singleProductName = '';
+            state.singleProductSource = '';
             setSingleLookupPill('');
+            renderPreview();
           }
         }, opts.immediate ? 0 : 380);
       }
@@ -5530,24 +5941,26 @@
       async function handleManualSingleLookup() {
         const code = normalizeProductCode(els.singleCode.value);
         if (!code) { showToast('먼저 바코드 번호를 입력해 주세요.', 'error'); els.singleCode.focus(); return; }
+        if (matchRule(code)) { showToast('토트 규칙 바코드는 상품명 조회 대상이 아닙니다.'); return; }
         setSingleLookupPill('상품명 조회 중...', 'loading');
-        const res = await lookupProductByCode(code, { bypassCache: true, autoSave: true });
+        const res = await lookupProductByCode(code, { bypassCache: true });
         if (res.found) {
-          els.singleText.value = res.name;
-          state.singleTextAutoFilledForCode = code;
+          state.singleProductName = res.name;
+          state.singleProductSource = res.source;
+          setSingleLookupPill(`${res.source} 적용됨`);
           renderPreview();
-          setSingleLookupPill(`${res.source} 조회 완료`);
-          showToast(`상품명 조회 완료: ${res.name}`);
+          showToast(`상품명 적용 완료: ${res.name}`);
         } else {
+          state.singleProductName = '';
+          state.singleProductSource = '';
           setSingleLookupPill('');
+          renderPreview();
           if (res.warning) {
             showToast(`식약처 API 오류: ${res.warning}`, 'warn');
-          } else if (res.reason) {
-            showToast(res.reason, 'warn');
-          } else if (!res.foodApiConfigured && window.location.protocol !== 'file:') {
-            showToast('등록된 상품명이 없습니다. 상품명을 입력 후 "+ 사전에 저장"하거나 상품 사전에서 식약처 API 키를 연결하세요.', 'warn');
+          } else if (state.apiStatus.isAdmin) {
+            showToast('등록된 상품명이 없습니다. "+ 관리자 등록" 버튼으로 수동 등록할 수 있습니다.', 'warn');
           } else {
-            showToast('등록된 상품명을 찾지 못했습니다. 상품명을 직접 입력하고 "+ 사전에 저장"을 누르면 다음부터 자동 표시됩니다.', 'warn');
+            showToast('등록된 상품명이 없습니다. 미등록 바코드 수동 등록은 관리자만 가능합니다.', 'warn');
           }
         }
       }
@@ -5562,15 +5975,14 @@
           if (state.batchSubMode === 'unified' && idx === 0 && els.batchSkipHeader.checked) return;
           const cols = parseBatchLine(line);
           const code = normalizeProductCode(cols[0]);
-          const text = String(cols[1] || '').trim();
-          if (!text && isNumericProductBarcode(code) && !getProductFromDict(code)) {
+          if (code && !matchRule(code) && isNumericProductBarcode(code) && !getKnownProduct(code)) {
             candidates.add(code.replace(/[\s-]/g, ''));
           }
         });
 
         const list = Array.from(candidates).slice(0, 30);
         if (list.length === 0) {
-          showToast('조회할 미등록 숫자 상품 바코드가 없습니다.');
+          showToast('새로 조회할 숫자 상품 바코드가 없습니다.');
           return;
         }
         els.batchLookupMissingBtn.disabled = true;
@@ -5578,15 +5990,15 @@
         let foundCount = 0;
         for (let i = 0; i < list.length; i++) {
           els.batchLookupMissingBtn.textContent = `조회 중 (${i + 1}/${list.length})...`;
-          const res = await lookupProductByCode(list[i], { autoSave: true });
+          const res = await lookupProductByCode(list[i]);
           if (res.found) foundCount++;
         }
         els.batchLookupMissingBtn.disabled = false;
-        els.batchLookupMissingBtn.textContent = '미등록 상품 조회';
+        els.batchLookupMissingBtn.textContent = '상품명 일괄 조회';
         renderPreview();
         showToast(foundCount > 0
-          ? `${list.length}건 중 ${foundCount}건 상품명을 찾아 사전에 자동 반영했습니다.`
-          : `${list.length}건 중 외부 DB에서 찾은 상품이 없습니다. 상품 사전에 직접 등록해 주세요.`,
+          ? `${list.length}건 중 ${foundCount}건의 상품명을 바코드에 자동 적용했습니다.`
+          : `${list.length}건 중 조회된 상품명이 없습니다. (미등록 상품 등록은 관리자만 가능)`,
           foundCount > 0 ? 'default' : 'warn'
         );
       }
@@ -5810,12 +6222,37 @@
         startX: 0,
         startY: 0,
         curX: 0,
-        curY: 0
+        curY: 0,
+        productName: '',
+        productSource: ''
       };
 
       function setPhotoScanStatus(text, type = 'default') {
         els.photoScanStatus.textContent = text;
         els.photoScanStatus.className = 'photo-result-status' + (type === 'ok' ? ' ok' : type === 'warn' ? ' warn' : '');
+      }
+
+      function setPhotoReadonlyProduct(name, source = '') {
+        photoScanState.productName = name || '';
+        photoScanState.productSource = source || '';
+        if (!els.photoNameReadonly) return;
+        if (name) {
+          els.photoNameReadonly.classList.remove('empty');
+          els.photoNameReadonlyText.innerHTML = `<strong class="product-readonly-name">${escapeXml(name)}</strong>`;
+          els.photoNameReadonlySource.textContent = source || '자동 조회';
+          els.photoNameReadonlySource.classList.remove('hidden');
+        } else {
+          els.photoNameReadonly.classList.add('empty');
+          const code = normalizeProductCode(els.photoCodeInput ? els.photoCodeInput.value : '');
+          els.photoNameReadonlyText.textContent = code
+            ? '등록된 상품명이 없습니다. (미등록 상품 수동 등록은 관리자만 가능)'
+            : '사진을 선택하면 상품명이 자동으로 조회됩니다.';
+          els.photoNameReadonlySource.textContent = '';
+          els.photoNameReadonlySource.classList.add('hidden');
+        }
+        if (state.apiStatus.isAdmin && els.photoAdminNameInput) {
+          els.photoAdminNameInput.value = name || '';
+        }
       }
 
       function drawPhotoPreviewCanvas(selRect = null) {
@@ -5842,17 +6279,22 @@
 
       async function handlePhotoCodeDetected(code, fromCrop = false) {
         els.photoCodeInput.value = code;
+        setPhotoReadonlyProduct('', '');
         setPhotoScanStatus(`바코드 인식 완료: ${code} — 상품명 조회 중...`, 'ok');
-        const res = await lookupProductByCode(code, { autoSave: false });
+        const res = await lookupProductByCode(code);
+        if (normalizeProductCode(els.photoCodeInput.value) !== code) return;
         if (res.found) {
-          els.photoNameInput.value = res.name;
-          setPhotoScanStatus(`인식 완료 (${code}) · ${res.source} 상품명 자동 입력됨!`, 'ok');
+          setPhotoReadonlyProduct(res.name, res.source);
+          setPhotoScanStatus(`인식 완료 (${code}) · ${res.source} 상품명 확인됨 (바코드에 자동 적용)`, 'ok');
         } else {
+          setPhotoReadonlyProduct('', '');
           setPhotoScanStatus(
-            `바코드 인식 완료 (${code})${fromCrop ? ' [영역 스캔]' : ''}. 등록된 상품명이 없어 아래에 직접 입력해 저장할 수 있습니다.`,
+            state.apiStatus.isAdmin
+              ? `바코드 인식 완료 (${code})${fromCrop ? ' [영역 스캔]' : ''}. 미등록 상품입니다 — 아래 관리자 칸에서 수동 등록할 수 있습니다.`
+              : `바코드 인식 완료 (${code})${fromCrop ? ' [영역 스캔]' : ''}. 등록된 상품명이 없어 바코드 번호만 적용됩니다.`,
             'ok'
           );
-          els.photoNameInput.focus();
+          if (state.apiStatus.isAdmin && els.photoAdminNameInput) els.photoAdminNameInput.focus();
         }
       }
 
@@ -5874,6 +6316,7 @@
           if (code) {
             await handlePhotoCodeDetected(code, false);
           } else {
+            setPhotoReadonlyProduct('', '');
             setPhotoScanStatus(
               '자동 인식에 실패했습니다. 위 사진에서 바코드 부분만 손가락/마우스로 드래그하거나, 아래 입력칸에 바코드 숫자를 직접 입력해 주세요.',
               'warn'
@@ -5889,6 +6332,7 @@
       }
 
       function openPhotoScanModal() {
+        syncAdminUI();
         els.photoScanBackdrop.classList.add('open');
       }
 
@@ -5899,70 +6343,130 @@
       function initProductDictionaryAndScanner() {
         updateDictCountBadge();
         checkLookupApiStatus();
+        fetchSharedDict();
 
         // Header & Drawer open/close
-        els.openDictBtn.addEventListener('click', openDictDrawer);
+        els.openDictBtn.addEventListener('click', () => openDictDrawer());
         els.closeDictBtn.addEventListener('click', closeDictDrawer);
         els.dictBackdrop.addEventListener('click', (e) => { if (e.target === els.dictBackdrop) closeDictDrawer(); });
 
-        // Dictionary form actions
+        // Admin Login / Logout
+        els.adminLoginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const password = els.adminPasswordInput.value.trim();
+          if (!password) { showToast('관리자 비밀번호를 입력해 주세요.', 'error'); els.adminPasswordInput.focus(); return; }
+          els.adminLoginBtn.disabled = true;
+          els.adminLoginBtn.textContent = '확인 중...';
+          try {
+            const res = await fetch('/api/admin/login', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ password })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok) {
+              els.adminPasswordInput.value = '';
+              state.apiStatus.isAdmin = true;
+              state.apiStatus.adminConfigured = true;
+              syncAdminUI();
+              fetchSharedDict();
+              showToast('관리자 모드로 로그인되었습니다.');
+            } else {
+              showToast(data.error || '관리자 로그인에 실패했습니다.', 'error');
+              els.adminPasswordInput.select();
+            }
+          } catch {
+            showToast('서버와 통신하지 못했습니다.', 'error');
+          } finally {
+            els.adminLoginBtn.disabled = false;
+            els.adminLoginBtn.textContent = '관리자 로그인';
+          }
+        });
+
+        els.adminLogoutBtn.addEventListener('click', async () => {
+          try {
+            await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+          } catch {}
+          state.apiStatus.isAdmin = false;
+          resetDictForm();
+          syncAdminUI();
+          showToast('관리자 모드에서 로그아웃했습니다.');
+        });
+
+        // Admin Dictionary Form Actions
         els.dictOpenPhotoBtn.addEventListener('click', openPhotoScanModal);
         els.dictCancelEditBtn.addEventListener('click', resetDictForm);
         els.dictLookupBtn.addEventListener('click', async () => {
           const code = normalizeProductCode(els.dictCodeInput.value);
           if (!code) { showToast('바코드 번호를 먼저 입력해 주세요.', 'error'); return; }
           els.dictLookupBtn.textContent = '조회 중...';
-          const res = await lookupProductByCode(code, { skipDict: true, bypassCache: true, autoSave: false });
+          const res = await lookupProductByCode(code, { skipDict: true, bypassCache: true });
           els.dictLookupBtn.textContent = 'API 자동 조회';
           if (res.found) {
             els.dictNameInput.value = res.name;
             showToast(`${res.source}에서 상품명을 찾았습니다.`);
           } else {
-            showToast(res.reason || '외부 DB에 등록되지 않은 상품입니다. 상품명을 직접 입력해 주세요.', 'warn');
+            showToast('외부 DB에 등록되지 않은 상품입니다. 상품명을 직접 입력해 저장해 주세요.', 'warn');
           }
         });
 
-        els.dictSaveBtn.addEventListener('click', () => {
+        els.dictSaveBtn.addEventListener('click', async () => {
           const code = normalizeProductCode(els.dictCodeInput.value);
           const name = els.dictNameInput.value.trim();
           if (!code || !name) { showToast('바코드 번호와 상품명을 모두 입력해 주세요.', 'error'); return; }
-          if (state.editingDictCode && state.editingDictCode !== code) {
-            delete state.productDict[state.editingDictCode];
+          els.dictSaveBtn.disabled = true;
+          const prevCode = state.editingDictCode && state.editingDictCode !== code ? state.editingDictCode : '';
+          const res = await adminUpsertServerDict({ code, name, prevCode });
+          els.dictSaveBtn.disabled = false;
+          if (res.ok) {
+            if (normalizeProductCode(els.singleCode.value) === code) {
+              state.singleProductName = name;
+              state.singleProductSource = '관리자 등록';
+              setSingleLookupPill('관리자 등록 적용됨');
+              renderPreview();
+            }
+            resetDictForm();
+            showToast(`공용 상품 사전에 저장되었습니다: ${name}`);
           }
-          setProductInDict(code, name, '직접 등록');
-          resetDictForm();
-          renderPreview();
-          showToast(`상품 사전에 저장되었습니다: ${name}`);
         });
 
-        els.dictBulkSaveBtn.addEventListener('click', () => {
+        els.dictBulkSaveBtn.addEventListener('click', async () => {
           const raw = els.dictBulkInput.value;
           if (!raw.trim()) { showToast('등록할 바코드와 상품명을 입력해 주세요.', 'error'); return; }
-          const n = bulkImportProductLines(raw, '엑셀 일괄');
-          if (n > 0) {
-            els.dictBulkInput.value = '';
-            showToast(`${n}개 상품이 상품 사전에 저장되었습니다.`);
-          } else {
+          const entries = parseBulkProductEntries(raw);
+          if (entries.length === 0) {
             showToast('바코드와 상품명이 쉼표(,) 또는 탭으로 구분된 줄이 없습니다.', 'warn');
+            return;
+          }
+          els.dictBulkSaveBtn.disabled = true;
+          const res = await adminUpsertServerDict({ entries });
+          els.dictBulkSaveBtn.disabled = false;
+          if (res.ok) {
+            els.dictBulkInput.value = '';
+            showToast(`${res.changed}개 상품이 공용 사전에 저장되었습니다.`);
           }
         });
 
         els.dictSearchInput.addEventListener('input', renderProductDictList);
 
-        els.dictList.addEventListener('click', (e) => {
+        els.dictList.addEventListener('click', async (e) => {
           const applyBtn = e.target.closest('[data-dict-apply]');
           if (applyBtn) {
             const code = applyBtn.dataset.dictApply;
-            const info = state.productDict[code];
+            const info = state.serverDict[code];
             if (!info) return;
             clearTimeout(singleLookupTimer);
             singleLookupSeq++;
             switchMode('single');
+            if (state.singleTextIsSample) {
+              els.singleText.value = '';
+              state.singleTextIsSample = false;
+            }
             els.singleCode.value = code;
-            els.singleText.value = info.name;
-            state.singleTextAutoFilledForCode = code;
-            state.singleTextManualForCode = null;
-            setSingleLookupPill(`사전: ${info.source || '저장됨'}`);
+            state.singleProductName = info.name;
+            state.singleProductSource = '관리자 등록';
+            setSingleLookupPill('관리자 등록 적용됨');
             singleScannerHook.syncValue();
             renderPreview();
             closeDictDrawer();
@@ -5970,12 +6474,12 @@
             return;
           }
           const editBtn = e.target.closest('[data-dict-edit]');
-          if (editBtn) {
+          if (editBtn && state.apiStatus.isAdmin) {
             const code = editBtn.dataset.dictEdit;
-            const info = state.productDict[code];
+            const info = state.serverDict[code];
             if (!info) return;
             state.editingDictCode = code;
-            els.dictFormHeading.textContent = '상품 정보 수정';
+            els.dictFormHeading.textContent = '상품 정보 수정 (관리자)';
             els.dictSaveBtn.textContent = '수정 저장';
             els.dictCancelEditBtn.classList.remove('hidden');
             els.dictCodeInput.value = code;
@@ -5984,39 +6488,39 @@
             return;
           }
           const delBtn = e.target.closest('[data-dict-del]');
-          if (delBtn) {
-            deleteProductFromDict(delBtn.dataset.dictDel);
-            renderPreview();
-            showToast('상품 사전에서 삭제했습니다.');
+          if (delBtn && state.apiStatus.isAdmin) {
+            const code = delBtn.dataset.dictDel;
+            const res = await adminDeleteServerDict(code);
+            if (res.ok) showToast('공용 상품 사전에서 삭제했습니다.');
           }
         });
 
-        // Dictionary export / import / clear
+        // Admin Dictionary export / import / clear
         els.dictExportCsvBtn.addEventListener('click', () => {
-          const entries = Object.entries(state.productDict);
+          const entries = Object.entries(state.serverDict);
           if (entries.length === 0) { showToast('내보낼 상품이 없습니다.', 'error'); return; }
           const rows = [['바코드', '상품명', '출처']];
           entries.forEach(([c, info]) => {
             rows.push([
               `"${c.replace(/"/g, '""')}"`,
               `"${String(info.name || '').replace(/"/g, '""')}"`,
-              `"${String(info.source || '').replace(/"/g, '""')}"`
+              '"관리자 등록"'
             ]);
           });
           const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
           const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
           triggerDownload(url, `product_dict_${entries.length}ea.csv`);
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('상품 사전을 CSV로 저장했습니다.');
+          showToast('공용 상품 사전을 CSV로 저장했습니다.');
         });
 
         els.dictExportJsonBtn.addEventListener('click', () => {
-          const entries = Object.keys(state.productDict);
+          const entries = Object.keys(state.serverDict);
           if (entries.length === 0) { showToast('백업할 상품이 없습니다.', 'error'); return; }
-          const url = URL.createObjectURL(new Blob([JSON.stringify(state.productDict, null, 2)], { type: 'application/json' }));
+          const url = URL.createObjectURL(new Blob([JSON.stringify(state.serverDict, null, 2)], { type: 'application/json' }));
           triggerDownload(url, `product_dict_${entries.length}ea.json`);
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('상품 사전 JSON 백업 파일을 저장했습니다.');
+          showToast('공용 상품 사전 JSON 백업 파일을 저장했습니다.');
         });
 
         els.dictImportInput.addEventListener('change', async (e) => {
@@ -6030,30 +6534,23 @@
             } catch {
               text = new TextDecoder('euc-kr').decode(buf);
             }
+            let entries = [];
             if (file.name.toLowerCase().endsWith('.json')) {
               const parsed = JSON.parse(text);
               if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
-              let imported = 0;
               Object.entries(parsed).forEach(([k, v]) => {
                 const code = normalizeProductCode(k);
                 const name = typeof v === 'string' ? v.trim() : (v && typeof v.name === 'string' ? v.name.trim() : '');
-                if (code && name) {
-                  state.productDict[code] = {
-                    name,
-                    source: (v && v.source) || '가져오기',
-                    updatedAt: (v && v.updatedAt) || Date.now()
-                  };
-                  imported++;
-                }
+                if (code && name) entries.push({ code, name });
               });
-              saveProductDict();
-              updateDictCountBadge();
-              renderProductDictList();
-              renderPreview();
-              showToast(`JSON에서 ${imported}개 상품을 불러왔습니다.`);
             } else {
-              const n = bulkImportProductLines(text, 'CSV 가져오기');
-              showToast(n > 0 ? `파일에서 ${n}개 상품을 불러왔습니다.` : '유효한 상품 목록을 찾지 못했습니다.', n > 0 ? 'default' : 'warn');
+              entries = parseBulkProductEntries(text);
+            }
+            if (entries.length === 0) {
+              showToast('유효한 상품 목록을 찾지 못했습니다.', 'warn');
+            } else {
+              const res = await adminUpsertServerDict({ entries });
+              if (res.ok) showToast(`파일에서 ${res.changed}개 상품을 공용 사전에 반영했습니다.`);
             }
           } catch {
             showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
@@ -6061,31 +6558,21 @@
           e.target.value = '';
         });
 
-        els.dictClearAllBtn.addEventListener('click', () => {
-          const total = Object.keys(state.productDict).length;
+        els.dictClearAllBtn.addEventListener('click', async () => {
+          const total = Object.keys(state.serverDict).length;
           if (total === 0) return;
-          if (!window.confirm(`저장된 상품 사전 ${total}건을 모두 삭제할까요?`)) return;
-          state.productDict = {};
-          saveProductDict();
-          updateDictCountBadge();
-          renderProductDictList();
-          renderPreview();
-          showToast('상품 사전을 모두 비웠습니다.');
+          if (!window.confirm(`공용 상품 사전 ${total}건을 모두 삭제할까요? (모든 사용자에게 반영됩니다)`)) return;
+          const res = await adminUpsertServerDict({ clearAll: true });
+          if (res.ok) showToast('공용 상품 사전을 모두 비웠습니다.');
         });
 
         // Single & Batch quick triggers
         els.singlePhotoScanBtn.addEventListener('click', openPhotoScanModal);
         els.batchPhotoScanBtn.addEventListener('click', openPhotoScanModal);
         els.singleLookupBtn.addEventListener('click', handleManualSingleLookup);
-        els.singleSaveDictBtn.addEventListener('click', () => {
+        els.singleAdminRegBtn.addEventListener('click', () => {
           const code = normalizeProductCode(els.singleCode.value);
-          const name = els.singleText.value.trim();
-          if (!code || !name) return;
-          setProductInDict(code, name, '직접 등록');
-          state.singleTextAutoFilledForCode = code;
-          setSingleLookupPill('사전에 저장됨');
-          renderPreview();
-          showToast(`상품 사전에 저장되었습니다: ${name}`);
+          openDictDrawer(code);
         });
         els.batchLookupMissingBtn.addEventListener('click', handleBatchLookupMissing);
         els.batchUseDict.addEventListener('change', () => {
@@ -6193,64 +6680,91 @@
         els.photoScanCanvas.addEventListener('touchmove', moveCrop, { passive: false });
         els.photoScanCanvas.addEventListener('touchend', endCrop);
 
+        let photoCodeLookupTimer = null;
+        els.photoCodeInput.addEventListener('input', () => {
+          clearTimeout(photoCodeLookupTimer);
+          const code = normalizeProductCode(els.photoCodeInput.value);
+          setPhotoReadonlyProduct('', '');
+          if (!code) return;
+          const known = getKnownProduct(code);
+          if (known) {
+            setPhotoReadonlyProduct(known.name, known.source);
+            return;
+          }
+          if (!isNumericProductBarcode(code)) return;
+          photoCodeLookupTimer = setTimeout(async () => {
+            const res = await lookupProductByCode(code);
+            if (normalizeProductCode(els.photoCodeInput.value) !== code) return;
+            if (res.found) setPhotoReadonlyProduct(res.name, res.source);
+          }, 350);
+        });
+
         els.photoLookupBtn.addEventListener('click', async () => {
           const code = normalizeProductCode(els.photoCodeInput.value);
           if (!code) { showToast('바코드 번호를 먼저 입력해 주세요.', 'error'); return; }
           els.photoLookupBtn.textContent = '조회 중...';
-          const res = await lookupProductByCode(code, { bypassCache: true, autoSave: false });
-          els.photoLookupBtn.textContent = '상품명 조회';
+          const res = await lookupProductByCode(code, { bypassCache: true });
+          els.photoLookupBtn.textContent = '상품명 재조회';
           if (res.found) {
-            els.photoNameInput.value = res.name;
+            setPhotoReadonlyProduct(res.name, res.source);
             setPhotoScanStatus(`${res.source}에서 상품명을 찾았습니다: ${res.name}`, 'ok');
           } else {
-            setPhotoScanStatus(res.reason || '등록된 상품명이 없습니다. 아래에 상품명을 직접 입력해 저장하세요.', 'warn');
+            setPhotoReadonlyProduct('', '');
+            setPhotoScanStatus(
+              state.apiStatus.isAdmin
+                ? '등록된 상품명이 없습니다. 아래 관리자 칸에서 수동 등록할 수 있습니다.'
+                : '등록된 상품명이 없습니다. 미등록 바코드 수동 등록은 관리자만 가능합니다.',
+              'warn'
+            );
           }
         });
 
-        const commitPhotoDictIfChecked = (code, name) => {
-          if (els.photoSaveDict.checked && code && name) {
-            setProductInDict(code, name, '사진 인식');
-          }
-        };
-
-        els.photoSaveOnlyBtn.addEventListener('click', () => {
+        // Admin-only save inside Photo Scanner modal
+        els.photoAdminSaveBtn.addEventListener('click', async () => {
           const code = normalizeProductCode(els.photoCodeInput.value);
-          const name = els.photoNameInput.value.trim();
+          const name = els.photoAdminNameInput.value.trim();
           if (!code || !name) { showToast('바코드 번호와 상품명을 모두 입력해 주세요.', 'error'); return; }
-          setProductInDict(code, name, '사진 인식');
-          renderPreview();
-          closePhotoScanModal();
-          showToast(`상품 사전에 저장되었습니다: ${name}`);
+          els.photoAdminSaveBtn.disabled = true;
+          const res = await adminUpsertServerDict({ code, name });
+          els.photoAdminSaveBtn.disabled = false;
+          if (res.ok) {
+            setPhotoReadonlyProduct(name, '관리자 등록');
+            setPhotoScanStatus(`관리자 공용 사전에 저장되었습니다 (${code} · ${name})`, 'ok');
+            showToast(`공용 상품 사전에 저장되었습니다: ${name}`);
+          }
         });
 
+        // Apply to Single Mode: NEVER touches #single-text (extra text stays independent!)
         els.photoApplySingleBtn.addEventListener('click', () => {
           const code = normalizeProductCode(els.photoCodeInput.value);
-          const name = els.photoNameInput.value.trim();
           if (!code) { showToast('바코드 번호를 입력해 주세요.', 'error'); return; }
-          commitPhotoDictIfChecked(code, name);
           clearTimeout(singleLookupTimer);
           singleLookupSeq++;
           switchMode('single');
+          if (state.singleTextIsSample) {
+            els.singleText.value = '';
+            state.singleTextIsSample = false;
+          }
           els.singleCode.value = code;
-          els.singleText.value = name;
-          state.singleTextAutoFilledForCode = name ? code : null;
-          state.singleTextManualForCode = null;
-          setSingleLookupPill(name ? (els.photoSaveDict.checked ? '사전: 사진 인식' : '사진 인식 적용') : '');
+          const known = getKnownProduct(code);
+          const resolvedName = (known && known.name) || photoScanState.productName || '';
+          const resolvedSource = (known && known.source) || photoScanState.productSource || '';
+          state.singleProductName = resolvedName;
+          state.singleProductSource = resolvedSource;
+          setSingleLookupPill(resolvedName ? `${resolvedSource || '자동 조회'} 적용됨` : '');
           singleScannerHook.syncValue();
           renderPreview();
           closePhotoScanModal();
-          showToast(name ? `바코드 및 상품명(${name}) 적용 완료` : `바코드(${code}) 적용 완료`);
+          showToast(resolvedName ? `바코드에 상품명(${resolvedName})이 자동 적용되었습니다.` : `바코드(${code}) 적용 완료`);
         });
 
+        // Apply to Batch Mode: appends ONLY barcode code (NEVER puts editable product name into textarea!)
         els.photoApplyBatchBtn.addEventListener('click', () => {
           const code = normalizeProductCode(els.photoCodeInput.value);
-          const name = els.photoNameInput.value.trim();
           if (!code) { showToast('바코드 번호를 입력해 주세요.', 'error'); return; }
-          commitPhotoDictIfChecked(code, name);
           switchMode('batch');
-          const line = name ? `${code}, ${name}` : code;
           const targetEl = state.batchSubMode === 'split' ? els.batchProdInput : els.batchInput;
-          targetEl.value = targetEl.value.trim() ? `${targetEl.value.replace(/\s+$/, '')}\n${line}` : line;
+          targetEl.value = targetEl.value.trim() ? `${targetEl.value.replace(/\s+$/, '')}\n${code}` : code;
           batchUnifiedHook.syncLen();
           batchProdHook.syncLen();
           renderPreview();
@@ -6267,7 +6781,7 @@
       renderRecentChips();
       els.singleCode.value = '182-RCRT1-1-111';
       els.singleText.value = '대전1 A구역 토트';
-      state.singleTextAutoFilledForCode = '182-RCRT1-1-111';
+      state.singleTextIsSample = true;
       singleScannerHook.syncValue();
       renderPreview();
       initBookmarkPrompt();
