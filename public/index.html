@@ -1461,6 +1461,293 @@
       gap: 10px;
     }
 
+    /* ================= Product Dictionary Drawer & Photo Scanner Modal ================= */
+    #dict-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 62;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    #dict-backdrop.open {
+      display: flex;
+    }
+
+    #dict-drawer {
+      width: min(500px, 100vw);
+      height: 100%;
+      background: var(--bg-surface);
+      box-shadow: -8px 0 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideInRight 0.16s ease-out;
+    }
+
+    .api-status-box {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .api-status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--ui-border);
+      background: #ffffff;
+      color: var(--ink-2);
+    }
+
+    .api-badge.connected {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .api-badge.partial {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .api-guide-details summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .api-guide-body {
+      margin-top: 6px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      word-break: keep-all;
+    }
+
+    .api-guide-body ol {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .dict-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dict-item {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dict-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dict-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .dict-source {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      background: var(--bg-muted);
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .dict-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .dict-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .dict-empty {
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      word-break: keep-all;
+    }
+
+    .inline-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .lookup-status-pill.loading {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bfdbfe;
+    }
+
+    .chip.accent {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip.accent:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    /* Photo Barcode Scanner Modal */
+    #photo-scan-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #photo-scan-backdrop.open {
+      display: flex;
+    }
+
+    #photo-scan-modal {
+      width: min(540px, 100%);
+      max-height: calc(100vh - 32px);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .photo-upload-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-height: 290px;
+      background: #0f172a;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    #photo-scan-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+    }
+
+    .photo-crop-hint {
+      font-size: 11px;
+      color: var(--ink-3);
+      text-align: center;
+    }
+
+    .photo-result-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--ui-border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      word-break: keep-all;
+    }
+
+    .photo-result-status.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .photo-result-status.warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
     /* ================= Top-Right Bookmark Prompt ================= */
     #bookmark-prompt {
       position: fixed;
@@ -1709,6 +1996,8 @@
       #preview-toolbar,
       #preview-print-bar,
       #settings-backdrop,
+      #dict-backdrop,
+      #photo-scan-backdrop,
       #bookmark-prompt,
       #toast-container,
       #fail-log-board,
@@ -1792,7 +2081,7 @@
       </div>
       <div class="brand-text">
         <h1 id="site-title-heading">대전1 바코드 생성기</h1>
-        <span class="version-tag">v3.3</span>
+        <span class="version-tag">v3.4</span>
       </div>
     </div>
 
@@ -1806,6 +2095,15 @@
     </nav>
 
     <div class="header-actions">
+      <button type="button" class="btn" id="open-dict-btn" title="내 상품 사전 관리 및 식약처 API 상품명 조회 설정">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="hide-sm">상품 사전</span>
+        <span class="rule-count-badge" id="dict-count-badge">0</span>
+      </button>
+
       <button type="button" class="btn" id="open-settings-btn" title="사이트명 및 자동 배지 규칙 설정">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -1847,6 +2145,7 @@
         <div class="section-head">
           <h2 class="section-title">단일 바코드 입력</h2>
           <div class="chip-row">
+            <button type="button" class="chip accent" id="single-photo-scan-btn" title="쿠팡 캡처 사진이나 카메라로 바코드 자동 인식">사진 인식</button>
             <button type="button" class="chip" id="single-sample-tote">토트 예시</button>
             <button type="button" class="chip" id="single-sample-prod">상품 예시</button>
           </div>
@@ -1855,7 +2154,11 @@
         <div class="field">
           <div class="field-label-row">
             <label for="single-code">바코드 데이터</label>
-            <span id="single-rule-pill" class="match-pill hidden"></span>
+            <div class="chip-row">
+              <span id="single-rule-pill" class="match-pill hidden"></span>
+              <span id="single-lookup-pill" class="lookup-status-pill hidden"></span>
+              <button type="button" class="chip" id="single-lookup-btn" title="내 상품 사전 및 식약처 API에서 상품명 자동 조회">상품명 조회</button>
+            </div>
           </div>
           <div class="input-wrap">
             <input type="text" id="single-code" class="input mono has-clear" placeholder="예: 182-RCRT1-1-111 또는 상품 바코드" autocomplete="off" spellcheck="false" />
@@ -1867,7 +2170,10 @@
         <div class="field">
           <div class="field-label-row">
             <label for="single-text">추가 텍스트 (상품명 · 구역 등)</label>
-            <span class="field-hint" id="single-text-pos-hint">바코드 상단에 표시</span>
+            <div class="chip-row">
+              <button type="button" class="chip accent hidden" id="single-save-dict-btn" title="이 바코드와 상품명을 상품 사전에 저장">+ 사전에 저장</button>
+              <span class="field-hint" id="single-text-pos-hint">바코드 상단에 표시</span>
+            </div>
           </div>
           <div class="input-wrap">
             <input type="text" id="single-text" class="input has-clear" placeholder="예: A구역 피킹용 / 상품명" autocomplete="off" />
@@ -1898,6 +2204,7 @@
         <div class="section-head">
           <h2 class="section-title">여러 개 바코드 생성</h2>
           <div class="chip-row">
+            <button type="button" class="chip accent" id="batch-photo-scan-btn" title="사진에서 바코드 인식 후 목록에 추가">사진 추가</button>
             <button type="button" class="chip" id="batch-sample-prod">상품 예시</button>
             <button type="button" class="chip" id="batch-sample-mix">토트+상품 예시</button>
             <button type="button" class="chip" id="batch-clear-btn">비우기</button>
@@ -1940,6 +2247,7 @@
               첫 줄 제목행 제외
             </label>
             <div class="chip-row">
+              <button type="button" class="btn btn-sm" id="batch-lookup-missing-btn" title="상품명이 없는 숫자 바코드를 식약처 API에서 일괄 조회">미등록 상품 조회</button>
               <button type="button" class="btn btn-sm" id="batch-dedup-btn" title="중복 바코드 행 제거">중복 제거</button>
               <button type="button" class="btn btn-sm" id="batch-export-csv-btn" title="현재 목록을 CSV로 저장">CSV 저장</button>
             </div>
@@ -1985,6 +2293,10 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label class="check-label">
+            <input type="checkbox" id="batch-use-dict" checked />
+            상품 사전에서 상품명 자동 채우기 (코드만 입력해도 상품명 표시)
+          </label>
           <label class="check-label">
             <input type="checkbox" id="batch-auto-enter" checked />
             스캐너 자동 줄바꿈 (엔터 없이 연속 스캔)
@@ -2320,6 +2632,151 @@
     </div>
   </div>
 
+  <!-- ================= Product Dictionary Slide-Over Drawer ================= -->
+  <div id="dict-backdrop" role="dialog" aria-modal="true" aria-labelledby="dict-title">
+    <div id="dict-drawer">
+      <div class="drawer-header">
+        <h2 id="dict-title">상품 사전 · 자동 상품명 조회</h2>
+        <button type="button" class="btn-ghost" id="close-dict-btn" aria-label="상품 사전 닫기" style="font-size: 18px; padding: 4px 9px;">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="api-status-box">
+          <div class="api-status-head">
+            <strong style="color: var(--ink);">자동 상품명 조회 연동 상태</strong>
+            <span class="api-badge partial" id="api-status-badge">확인 중...</span>
+          </div>
+          <div id="api-status-desc" style="font-size: 11.5px; line-height: 1.5; word-break: keep-all;">
+            바코드 입력 시 <strong>① 내 상품 사전 → ② 식약처 API → ③ OpenFoodFacts</strong> 순서로 상품명을 자동으로 찾습니다.
+          </div>
+          <details class="api-guide-details" id="api-guide-details">
+            <summary>식약처 무료 API 인증키 연결 방법 보기</summary>
+            <div class="api-guide-body">
+              <ol>
+                <li><strong>식품안전나라 OpenAPI</strong>(foodsafetykorea.go.kr)에서 무료 인증키를 발급받습니다. (서비스: <code>C005</code> 바코드연계제품정보)</li>
+                <li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong>로 이동합니다.</li>
+                <li>변수 이름에 <code>FOOD_API_KEY</code>, 값에 발급받은 인증키를 넣고 저장하면 즉시 활성화됩니다.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <div class="rule-form-box">
+          <div class="section-head">
+            <h3 class="section-title" id="dict-form-heading">상품 바코드 등록 / 수정</h3>
+            <div class="chip-row">
+              <button type="button" class="chip accent" id="dict-open-photo-btn">사진으로 인식</button>
+              <button type="button" class="btn-ghost btn-sm hidden" id="dict-cancel-edit-btn">취소</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="dict-code-input">상품 바코드 번호</label>
+              <button type="button" class="chip" id="dict-lookup-btn">API 자동 조회</button>
+            </div>
+            <input type="text" id="dict-code-input" class="input mono" placeholder="예: 8809143483218" spellcheck="false" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="dict-name-input">상품명 (바코드에 표시될 이름)</label>
+            <input type="text" id="dict-name-input" class="input" placeholder="예: 오늘차림 한돈 양념 불고기 600g" autocomplete="off" />
+          </div>
+
+          <button type="button" class="btn btn-primary" id="dict-save-btn">상품 사전에 저장</button>
+        </div>
+
+        <details class="panel-details">
+          <summary>
+            <span>엑셀 · CSV 여러 개 한 번에 등록</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="details-body" style="margin-top: 8px; gap: 8px;">
+            <textarea id="dict-bulk-input" class="textarea compact mono" placeholder="엑셀(바코드 / 상품명 2열) 복사·붙여넣기 또는 쉼표(,)로 입력&#10;예:&#10;8809143483218, 오늘차림 한돈 양념 불고기 600g&#10;8801056070809, 생수 2L 6입"></textarea>
+            <button type="button" class="btn btn-sm btn-primary" id="dict-bulk-save-btn">일괄 저장하기</button>
+          </div>
+        </details>
+
+        <div class="field" style="gap: 8px;">
+          <div class="field-label-row">
+            <label style="font-size: 13px; color: var(--ink);">저장된 상품 목록 (<span id="dict-list-count">0</span>개)</label>
+            <input type="text" id="dict-search-input" class="input" placeholder="바코드·상품명 검색..." style="width: 170px; padding: 5px 9px; font-size: 12px;" />
+          </div>
+          <div class="dict-list" id="dict-list"></div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm" id="dict-export-csv-btn">CSV 내보내기</button>
+          <button type="button" class="btn btn-sm" id="dict-export-json-btn">JSON 백업</button>
+          <label class="btn btn-sm" for="dict-import-input" style="cursor: pointer;">불러오기</label>
+          <input type="file" id="dict-import-input" accept=".json,.csv,.tsv,.txt" class="hidden" />
+        </div>
+        <button type="button" class="btn btn-sm btn-danger-soft" id="dict-clear-all-btn">전체 비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Photo / Camera Barcode Scanner Modal ================= -->
+  <div id="photo-scan-backdrop" role="dialog" aria-modal="true" aria-labelledby="photo-scan-title">
+    <div id="photo-scan-modal">
+      <div class="drawer-header">
+        <h2 id="photo-scan-title">사진 · 카메라로 바코드 인식</h2>
+        <button type="button" class="btn-ghost" id="close-photo-scan-btn" aria-label="사진 인식 닫기" style="font-size: 18px; padding: 4px 9px;">&times;</button>
+      </div>
+
+      <div class="drawer-body" style="gap: 12px; padding: 16px 18px;">
+        <div class="photo-upload-bar">
+          <label class="btn btn-sm btn-primary" for="photo-file-input" style="cursor: pointer;">사진·캡처 선택</label>
+          <input type="file" id="photo-file-input" accept="image/*" class="hidden" />
+          <label class="btn btn-sm" for="photo-camera-input" style="cursor: pointer;">카메라 촬영</label>
+          <input type="file" id="photo-camera-input" accept="image/*" capture="environment" class="hidden" />
+          <span class="field-hint">PC에서는 캡처 후 Ctrl+V 붙여넣기도 가능</span>
+        </div>
+
+        <div class="photo-canvas-wrap hidden" id="photo-canvas-wrap">
+          <canvas id="photo-scan-canvas"></canvas>
+        </div>
+        <div class="photo-crop-hint hidden" id="photo-crop-hint">
+          사진이 길어 인식이 안 되면 <strong>바코드 부분만 손가락/마우스로 드래그</strong>해서 다시 스캔하세요.
+        </div>
+
+        <div class="photo-result-status" id="photo-scan-status">
+          쿠팡 상품 캡처 사진이나 바코드 사진을 선택하면 숫자를 자동 인식하고 상품명까지 조회합니다.
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="photo-code-input">인식된 바코드 번호 (직접 수정 가능)</label>
+            <button type="button" class="chip" id="photo-lookup-btn">상품명 조회</button>
+          </div>
+          <input type="text" id="photo-code-input" class="input mono" placeholder="예: 8809143483218" spellcheck="false" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="photo-name-input">상품명 (사전·API 자동 조회 또는 직접 입력)</label>
+          <input type="text" id="photo-name-input" class="input" placeholder="상품명을 입력해 두면 다음부터 자동 표시됩니다" autocomplete="off" />
+        </div>
+
+        <label class="check-label">
+          <input type="checkbox" id="photo-save-dict" checked />
+          내 상품 사전에 함께 저장 (다음부터 바코드만 입력해도 상품명 자동 표시)
+        </label>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-sm" id="photo-apply-batch-btn">여러 개 생성에 추가</button>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn btn-sm" id="photo-save-only-btn">사전에만 저장</button>
+          <button type="button" class="btn btn-sm btn-primary" id="photo-apply-single-btn">바코드에 바로 적용</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Top-Right Bookmark Prompt -->
   <aside id="bookmark-prompt" class="hidden" role="dialog" aria-label="북마크 저장 안내">
     <div id="bm-step-ask" style="display: flex; flex-direction: column; gap: 11px;">
@@ -2511,6 +2968,7 @@
       const STORAGE_KEY = 'dj1_barcode_studio_v31';
       const RECENT_KEY = 'dj1_barcode_recent_v31';
       const FAIL_LOG_KEY = 'dj1_tote_fail_log_v31';
+      const PRODUCT_DICT_KEY = 'dj1_product_dict_v1';
       const MM_TO_PX = 96 / 25.4;
 
       const PAPER_PRESETS = {
@@ -2539,6 +2997,7 @@
         ],
         paperPreset: 'auto-printer',
         showProductBadge: false,
+        useProductDict: true,
         autoEnterScan: true,
         style: {
           height: 72,
@@ -2561,6 +3020,7 @@
             rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules),
             paperPreset: 'auto-printer',
             showProductBadge: !!parsed.showProductBadge,
+            useProductDict: parsed.useProductDict !== undefined ? !!parsed.useProductDict : true,
             autoEnterScan: parsed.autoEnterScan !== undefined ? !!parsed.autoEnterScan : true,
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) }
           };
@@ -2602,6 +3062,18 @@
         try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch {}
       }
 
+      function loadProductDict() {
+        try {
+          const raw = localStorage.getItem(PRODUCT_DICT_KEY);
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+        } catch { return {}; }
+      }
+
+      function saveProductDict() {
+        try { localStorage.setItem(PRODUCT_DICT_KEY, JSON.stringify(state.productDict)); } catch {}
+      }
+
       function formatDateStr(ts) {
         const d = new Date(ts);
         const y = d.getFullYear();
@@ -2626,6 +3098,10 @@
         settings: loadSettings(),
         recent: loadRecent(),
         failLogs: loadFailLogs(),
+        productDict: loadProductDict(),
+        apiStatus: { checked: false, foodApiConfigured: false, offline: false },
+        editingDictCode: null,
+        singleTextAutoFilledForCode: null,
         zoomMode: 'fit',
         editingRuleId: null,
         items: [],
@@ -2648,12 +3124,18 @@
         modeBatch: $('mode-batch'),
         modeFail: $('mode-fail'),
 
+        openDictBtn: $('open-dict-btn'),
+        dictCountBadge: $('dict-count-badge'),
         openSettingsBtn: $('open-settings-btn'),
         activeRuleCount: $('active-rule-count'),
         headerPngBtn: $('header-png-btn'),
         headerPrintBtn: $('header-print-btn'),
 
         // Single mode
+        singlePhotoScanBtn: $('single-photo-scan-btn'),
+        singleLookupBtn: $('single-lookup-btn'),
+        singleLookupPill: $('single-lookup-pill'),
+        singleSaveDictBtn: $('single-save-dict-btn'),
         singleCode: $('single-code'),
         singleCodeClear: $('single-code-clear'),
         singleText: $('single-text'),
@@ -2671,6 +3153,9 @@
         clearRecentBtn: $('clear-recent-btn'),
 
         // Batch mode
+        batchPhotoScanBtn: $('batch-photo-scan-btn'),
+        batchLookupMissingBtn: $('batch-lookup-missing-btn'),
+        batchUseDict: $('batch-use-dict'),
         batchSubmodeSeg: $('batch-submode-seg'),
         batchUnifiedWrap: $('batch-unified-wrap'),
         batchSplitWrap: $('batch-split-wrap'),
@@ -2773,6 +3258,47 @@
         exportSettingsBtn: $('export-settings-btn'),
         importSettingsInput: $('import-settings-input'),
         resetAllSettingsBtn: $('reset-all-settings-btn'),
+
+        // Product Dictionary drawer
+        dictBackdrop: $('dict-backdrop'),
+        closeDictBtn: $('close-dict-btn'),
+        apiStatusBadge: $('api-status-badge'),
+        apiStatusDesc: $('api-status-desc'),
+        apiGuideDetails: $('api-guide-details'),
+        dictFormHeading: $('dict-form-heading'),
+        dictOpenPhotoBtn: $('dict-open-photo-btn'),
+        dictCancelEditBtn: $('dict-cancel-edit-btn'),
+        dictLookupBtn: $('dict-lookup-btn'),
+        dictCodeInput: $('dict-code-input'),
+        dictNameInput: $('dict-name-input'),
+        dictSaveBtn: $('dict-save-btn'),
+        dictBulkInput: $('dict-bulk-input'),
+        dictBulkSaveBtn: $('dict-bulk-save-btn'),
+        dictListCount: $('dict-list-count'),
+        dictSearchInput: $('dict-search-input'),
+        dictList: $('dict-list'),
+        dictExportCsvBtn: $('dict-export-csv-btn'),
+        dictExportJsonBtn: $('dict-export-json-btn'),
+        dictImportInput: $('dict-import-input'),
+        dictClearAllBtn: $('dict-clear-all-btn'),
+
+        // Photo Scanner modal
+        photoScanBackdrop: $('photo-scan-backdrop'),
+        closePhotoScanBtn: $('close-photo-scan-btn'),
+        photoFileInput: $('photo-file-input'),
+        photoCameraInput: $('photo-camera-input'),
+        photoCanvasWrap: $('photo-canvas-wrap'),
+        photoScanCanvas: $('photo-scan-canvas'),
+        photoCropHint: $('photo-crop-hint'),
+        photoScanStatus: $('photo-scan-status'),
+        photoLookupBtn: $('photo-lookup-btn'),
+        photoCodeInput: $('photo-code-input'),
+        photoNameInput: $('photo-name-input'),
+        photoSaveDict: $('photo-save-dict'),
+        photoApplyBatchBtn: $('photo-apply-batch-btn'),
+        photoSaveOnlyBtn: $('photo-save-only-btn'),
+        photoApplySingleBtn: $('photo-apply-single-btn'),
+
         toastContainer: $('toast-container')
       };
 
@@ -2842,6 +3368,7 @@
         const skipHeader = !!opts.skipHeader;
         const encMode = state.settings.style.encoding;
         const applyProdBadge = !!opts.applyProdBadge;
+        const useProductDict = opts.useProductDict !== undefined ? !!opts.useProductDict : state.settings.useProductDict;
         const sourceLabel = opts.sourceLabel || '';
         let started = false;
 
@@ -2853,7 +3380,7 @@
 
           const cols = parseBatchLine(line);
           const code = (cols[0] || '').trim();
-          const text = (cols[1] || '').trim();
+          let text = (cols[1] || '').trim();
           const qtyRaw = cols[2] !== undefined ? parseInt(cols[2], 10) : 1;
           const copies = Number.isFinite(qtyRaw) && qtyRaw >= 1 ? clamp(qtyRaw, 1, 100) : 1;
 
@@ -2863,6 +3390,10 @@
             errors.push({ line: idx + 1, code, sourceLabel, message: check.error });
           } else {
             const matched = matchRule(code);
+            if (!text && useProductDict) {
+              const dictEntry = getProductFromDict(code);
+              if (dictEntry && dictEntry.name) text = dictEntry.name;
+            }
             const rule = matched || (applyProdBadge ? PRODUCT_BADGE_RULE : null);
             const isRuleMatched = !!matched;
             for (let c = 0; c < copies; c++) {
@@ -2918,6 +3449,12 @@
               state.settings.style.textPos === 'bottom' ? '바코드 하단에 표시' : '바코드 상단에 표시';
           }
 
+          if (els.singleSaveDictBtn) {
+            const existing = code ? getProductFromDict(code) : null;
+            const canSaveDict = Boolean(code && text && !rule && (!existing || existing.name !== text));
+            els.singleSaveDictBtn.classList.toggle('hidden', !canSaveDict);
+          }
+
           if (!code) {
             els.singleErrorBox.classList.add('hidden');
           } else {
@@ -2935,20 +3472,24 @@
           }
         } else if (state.mode === 'batch') {
           const applyProdBadge = state.settings.showProductBadge;
+          const useProductDict = state.settings.useProductDict;
           if (state.batchSubMode === 'unified') {
             const res = parseTextLinesToItems(els.batchInput.value, {
               skipHeader: els.batchSkipHeader.checked,
-              applyProdBadge
+              applyProdBadge,
+              useProductDict
             });
             items = res.items;
             errors = res.errors;
           } else {
             const toteRes = parseTextLinesToItems(els.batchToteInput.value, {
               applyProdBadge: false,
+              useProductDict: false,
               sourceLabel: '토트 '
             });
             const prodRes = parseTextLinesToItems(els.batchProdInput.value, {
               applyProdBadge,
+              useProductDict,
               sourceLabel: '상품 '
             });
             els.splitToteCount.textContent = `${toteRes.items.length}개`;
@@ -3691,6 +4232,7 @@
         els.settingSiteTitle.value = s.siteTitle;
         els.activeRuleCount.textContent = String(s.rules.filter(r => r.enabled).length);
         els.optProductBadge.checked = s.showProductBadge;
+        if (els.batchUseDict) els.batchUseDict.checked = s.useProductDict;
         els.batchAutoEnter.checked = s.autoEnterScan;
         els.failAutoEnter.checked = s.autoEnterScan;
         els.scannerAutoPill.textContent = s.autoEnterScan ? '스캐너 자동 Enter ON' : '수동 Enter 모드';
@@ -3724,9 +4266,14 @@
           btn.className = 'chip mono';
           btn.textContent = item.text ? `${item.code} · ${item.text}` : item.code;
           btn.addEventListener('click', () => {
+            clearTimeout(singleLookupTimer);
             els.singleCode.value = item.code;
             els.singleText.value = item.text || '';
+            state.singleTextAutoFilledForCode = item.text ? item.code : null;
+            state.singleTextManualForCode = null;
+            setSingleLookupPill('');
             if (typeof singleScannerHook !== 'undefined') singleScannerHook.syncValue();
+            if (!item.text) onSingleCodeChanged();
             renderPreview();
           });
           els.recentChips.appendChild(btn);
@@ -3933,11 +4480,13 @@
                 if (scanned && !/[^\x20-\x7E]/.test(scanned)) {
                   inputEl.value = scanned;
                   prevVal = scanned;
+                  onSingleCodeChanged({ immediate: true, forceFill: true });
                   renderPreview();
                   saveRecent(scanned, els.singleText.value.trim());
                   showToast(`스캔 자동 입력: ${scanned}`);
                 }
               } else if (!burstStartVal && cur.trim() && !/[^\x20-\x7E]/.test(cur.trim())) {
+                onSingleCodeChanged({ immediate: true, forceFill: true });
                 saveRecent(cur.trim(), els.singleText.value.trim());
                 showToast(`스캔 자동 입력: ${cur.trim()}`);
               }
@@ -4032,14 +4581,15 @@
 
       // Single mode
       const singleScannerHook = attachSingleScannerAutoReplace(els.singleCode);
-      els.singleText.addEventListener('input', renderPreview);
-      els.singleCodeClear.addEventListener('click', () => { els.singleCode.value = ''; singleScannerHook.syncValue(); renderPreview(); els.singleCode.focus(); });
-      els.singleTextClear.addEventListener('click', () => { els.singleText.value = ''; renderPreview(); els.singleText.focus(); });
+      els.singleCode.addEventListener('input', () => onSingleCodeChanged());
+      els.singleText.addEventListener('input', () => { state.singleTextAutoFilledForCode = null; state.singleTextManualForCode = normalizeProductCode(els.singleCode.value); renderPreview(); });
+      els.singleCodeClear.addEventListener('click', () => { els.singleCode.value = ''; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); els.singleCode.focus(); });
+      els.singleTextClear.addEventListener('click', () => { els.singleText.value = ''; state.singleTextAutoFilledForCode = null; state.singleTextManualForCode = null; renderPreview(); els.singleText.focus(); });
       els.singleCopies.addEventListener('input', renderPreview);
       els.copiesDec.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) - 1, 1, 50)); renderPreview(); });
       els.copiesInc.addEventListener('click', () => { els.singleCopies.value = String(clamp((parseInt(els.singleCopies.value, 10) || 1) + 1, 1, 50)); renderPreview(); });
-      els.singleSampleTote.addEventListener('click', () => { els.singleCode.value = '182-RCRT1-1-111'; els.singleText.value = '대전1 A구역 토트'; singleScannerHook.syncValue(); renderPreview(); });
-      els.singleSampleProd.addEventListener('click', () => { els.singleCode.value = '8801043014830'; els.singleText.value = '신라면 멀티팩 5입'; singleScannerHook.syncValue(); renderPreview(); });
+      els.singleSampleTote.addEventListener('click', () => { els.singleCode.value = '182-RCRT1-1-111'; els.singleText.value = '대전1 A구역 토트'; state.singleTextAutoFilledForCode = '182-RCRT1-1-111'; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); });
+      els.singleSampleProd.addEventListener('click', () => { els.singleCode.value = '8801043014830'; els.singleText.value = '신라면 멀티팩 5입'; state.singleTextAutoFilledForCode = '8801043014830'; state.singleTextManualForCode = null; singleScannerHook.syncValue(); onSingleCodeChanged(); renderPreview(); });
       els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecentChips(); });
 
       // Batch mode
@@ -4292,9 +4842,14 @@
         if (printBtn) {
           const entry = state.failLogs.find(x => x.id === printBtn.dataset.failPrint);
           if (!entry) return;
+          clearTimeout(singleLookupTimer);
           els.singleCode.value = entry.code;
           els.singleText.value = entry.memo || '';
+          state.singleTextAutoFilledForCode = entry.memo ? entry.code : null;
+          state.singleTextManualForCode = null;
+          setSingleLookupPill('');
           els.singleCopies.value = '1';
+          if (typeof singleScannerHook !== 'undefined') singleScannerHook.syncValue();
           switchMode('single');
           setTimeout(() => window.print(), 80);
           return;
@@ -4424,8 +4979,14 @@
       window.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
           if (state.items.length > 0) { e.preventDefault(); doPrint(); }
-        } else if (e.key === 'Escape' && els.settingsBackdrop.classList.contains('open')) {
-          closeSettingsDrawer();
+        } else if (e.key === 'Escape') {
+          if (els.photoScanBackdrop.classList.contains('open')) {
+            closePhotoScanModal();
+          } else if (els.dictBackdrop.classList.contains('open')) {
+            closeDictDrawer();
+          } else if (els.settingsBackdrop.classList.contains('open')) {
+            closeSettingsDrawer();
+          }
         }
       });
 
@@ -4646,12 +5207,1067 @@
       }
 
       /* =========================================================================
+       * 14B. Product Dictionary, FoodSafetyKorea API Lookup & Photo Scanner
+       * ========================================================================= */
+      function normalizeProductCode(raw) {
+        return String(raw || '').trim();
+      }
+
+      function isNumericProductBarcode(code) {
+        const clean = String(code || '').replace(/[\s-]/g, '');
+        return /^\d{8,18}$/.test(clean);
+      }
+
+      function getProductFromDict(code) {
+        const key = normalizeProductCode(code);
+        if (!key) return null;
+        if (state.productDict[key]) return state.productDict[key];
+        const digitsOnly = key.replace(/[\s-]/g, '');
+        if (digitsOnly && state.productDict[digitsOnly]) return state.productDict[digitsOnly];
+        return null;
+      }
+
+      function setProductInDict(code, name, source = '직접 등록') {
+        const key = normalizeProductCode(code);
+        const cleanName = String(name || '').trim();
+        if (!key || !cleanName) return false;
+        state.productDict[key] = {
+          name: cleanName,
+          source: source || '직접 등록',
+          updatedAt: Date.now()
+        };
+        saveProductDict();
+        updateDictCountBadge();
+        renderProductDictList();
+        return true;
+      }
+
+      function deleteProductFromDict(code) {
+        const key = normalizeProductCode(code);
+        if (!key || !state.productDict[key]) return;
+        delete state.productDict[key];
+        saveProductDict();
+        updateDictCountBadge();
+        renderProductDictList();
+      }
+
+      function updateDictCountBadge() {
+        const count = Object.keys(state.productDict).length;
+        if (els.dictCountBadge) els.dictCountBadge.textContent = String(count);
+        if (els.dictListCount) els.dictListCount.textContent = String(count);
+      }
+
+      function resetDictForm() {
+        state.editingDictCode = null;
+        els.dictFormHeading.textContent = '상품 바코드 등록 / 수정';
+        els.dictSaveBtn.textContent = '상품 사전에 저장';
+        els.dictCancelEditBtn.classList.add('hidden');
+        els.dictCodeInput.value = '';
+        els.dictNameInput.value = '';
+      }
+
+      function openDictDrawer() {
+        renderProductDictList();
+        els.dictBackdrop.classList.add('open');
+        setTimeout(() => els.dictCodeInput.focus(), 50);
+      }
+
+      function closeDictDrawer() {
+        els.dictBackdrop.classList.remove('open');
+        resetDictForm();
+      }
+
+      function renderProductDictList() {
+        if (!els.dictList) return;
+        const q = (els.dictSearchInput ? els.dictSearchInput.value : '').trim().toLowerCase();
+        const entries = Object.entries(state.productDict)
+          .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+        updateDictCountBadge();
+
+        const filtered = q
+          ? entries.filter(([code, info]) =>
+              code.toLowerCase().includes(q) || (info.name || '').toLowerCase().includes(q)
+            )
+          : entries;
+
+        els.dictList.innerHTML = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'dict-empty';
+          empty.textContent = entries.length === 0
+            ? '등록된 상품이 아직 없습니다. 위에서 바코드와 상품명을 등록하거나 사진 인식·엑셀 붙여넣기로 추가하세요.'
+            : '검색 조건에 맞는 상품이 없습니다.';
+          els.dictList.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.slice(0, 150).forEach(([code, info]) => {
+          const item = document.createElement('div');
+          item.className = 'dict-item';
+          item.innerHTML = `
+            <div class="dict-item-top">
+              <span class="dict-code">${escapeXml(code)}</span>
+              <span class="dict-source">${escapeXml(info.source || '직접 등록')}</span>
+            </div>
+            <div class="dict-name">${escapeXml(info.name)}</div>
+            <div class="dict-item-actions">
+              <button type="button" class="btn btn-sm" data-dict-apply="${escapeXml(code)}">바코드 생성</button>
+              <button type="button" class="btn btn-sm" data-dict-edit="${escapeXml(code)}">수정</button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-dict-del="${escapeXml(code)}">삭제</button>
+            </div>
+          `;
+          frag.appendChild(item);
+        });
+        els.dictList.appendChild(frag);
+      }
+
+      function bulkImportProductLines(rawText, source = '엑셀 일괄') {
+        const lines = String(rawText || '').split(/\r?\n/);
+        let count = 0;
+        lines.forEach((rawLine, idx) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          const cols = parseBatchLine(line);
+          const code = normalizeProductCode(cols[0]);
+          const name = String(cols[1] || '').trim();
+          if (!code || !name) return;
+          if (idx === 0 && (code === '바코드' || code.toLowerCase() === 'barcode' || code.toLowerCase() === 'code')) return;
+          state.productDict[code] = { name, source, updatedAt: Date.now() };
+          count++;
+        });
+        if (count > 0) {
+          saveProductDict();
+          updateDictCountBadge();
+          renderProductDictList();
+          renderPreview();
+        }
+        return count;
+      }
+
+      async function checkLookupApiStatus() {
+        if (window.location.protocol === 'file:') {
+          state.apiStatus = { checked: true, foodApiConfigured: false, offline: true };
+          updateApiStatusUI();
+          return;
+        }
+        try {
+          const res = await fetch('/api/status', { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error('status');
+          const data = await res.json();
+          state.apiStatus = {
+            checked: true,
+            foodApiConfigured: !!data.foodApiConfigured,
+            offline: false
+          };
+        } catch {
+          state.apiStatus = { checked: true, foodApiConfigured: false, offline: true };
+        }
+        updateApiStatusUI();
+      }
+
+      function updateApiStatusUI() {
+        if (!els.apiStatusBadge || !els.apiStatusDesc) return;
+        if (state.apiStatus.offline) {
+          els.apiStatusBadge.className = 'api-badge';
+          els.apiStatusBadge.textContent = '로컬 모드 (내 상품 사전 활성)';
+          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 <strong>내 상품 사전</strong>에서 상품명을 자동으로 채워줍니다. (<code>coupang-barcode.link</code> 배포 주소에서 식약처 API 자동 조회 작동)';
+          return;
+        }
+        if (state.apiStatus.foodApiConfigured) {
+          els.apiStatusBadge.className = 'api-badge connected';
+          els.apiStatusBadge.textContent = '식약처 API 연결됨';
+          els.apiStatusDesc.innerHTML = '<strong>① 내 상품 사전 → ② 식약처(C005/I2570) → ③ OpenFoodFacts</strong> 순서로 바코드 상품명을 자동 조회합니다.';
+          if (els.apiGuideDetails) els.apiGuideDetails.classList.add('hidden');
+        } else {
+          els.apiStatusBadge.className = 'api-badge partial';
+          els.apiStatusBadge.textContent = '식약처 키 미설정 · OpenFoodFacts 활성';
+          els.apiStatusDesc.innerHTML = '현재 <strong>내 상품 사전 + OpenFoodFacts</strong>가 동작 중입니다. 아래 안내대로 Cloudflare에 <code>FOOD_API_KEY</code>를 넣으면 <strong>식약처 국내 식품 DB</strong>까지 자동 조회됩니다.';
+          if (els.apiGuideDetails) els.apiGuideDetails.classList.remove('hidden');
+        }
+      }
+
+      const apiLookupMemoryCache = new Map();
+
+      async function lookupProductByCode(rawCode, opts = {}) {
+        const code = normalizeProductCode(rawCode);
+        if (!code) return { found: false, reason: '바코드를 먼저 입력해 주세요.' };
+
+        if (!opts.skipDict) {
+          const local = getProductFromDict(code);
+          if (local) {
+            return { found: true, code, name: local.name, source: local.source || '내 상품 사전', fromDict: true };
+          }
+        }
+
+        const digits = code.replace(/[\s-]/g, '');
+        if (!/^\d{8,18}$/.test(digits)) {
+          return { found: false, code, reason: '숫자 상품 바코드(8~18자리)만 외부 DB 조회가 가능합니다.' };
+        }
+
+        if (window.location.protocol === 'file:') {
+          return { found: false, code: digits, reason: '로컬 파일 모드에서는 내 상품 사전만 조회됩니다.' };
+        }
+
+        if (!opts.bypassCache && apiLookupMemoryCache.has(digits)) {
+          return apiLookupMemoryCache.get(digits);
+        }
+
+        try {
+          const res = await fetch(`/api/lookup?code=${encodeURIComponent(digits)}`, {
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && typeof data.foodApiConfigured === 'boolean') {
+            state.apiStatus.foodApiConfigured = data.foodApiConfigured;
+            state.apiStatus.offline = false;
+            updateApiStatusUI();
+          }
+          if (data && data.found && data.name) {
+            const out = {
+              found: true,
+              code: digits,
+              name: data.name,
+              brand: data.brand || '',
+              source: data.source || '외부 API',
+              foodApiConfigured: !!data.foodApiConfigured
+            };
+            apiLookupMemoryCache.set(digits, out);
+            if (opts.autoSave !== false) {
+              setProductInDict(digits, out.name, out.source);
+            }
+            return out;
+          }
+          const miss = {
+            found: false,
+            code: digits,
+            foodApiConfigured: !!(data && data.foodApiConfigured),
+            warning: data && data.warning ? data.warning : ''
+          };
+          apiLookupMemoryCache.set(digits, miss);
+          return miss;
+        } catch {
+          return { found: false, code: digits, reason: '조회 서버와 통신하지 못했습니다.' };
+        }
+      }
+
+      // Single Mode automatic dictionary + API lookup
+      let singleLookupTimer = null;
+      let singleLookupSeq = 0;
+
+      function setSingleLookupPill(text, mode = 'ok') {
+        if (!els.singleLookupPill) return;
+        if (!text) {
+          els.singleLookupPill.classList.add('hidden');
+          els.singleLookupPill.classList.remove('loading');
+          return;
+        }
+        els.singleLookupPill.textContent = text;
+        els.singleLookupPill.classList.toggle('loading', mode === 'loading');
+        els.singleLookupPill.classList.remove('hidden');
+      }
+
+      function onSingleCodeChanged(opts = {}) {
+        clearTimeout(singleLookupTimer);
+        const code = normalizeProductCode(els.singleCode.value);
+        const rule = matchRule(code);
+
+        if (!code || rule) {
+          setSingleLookupPill('');
+          if (state.singleTextAutoFilledForCode && state.singleTextAutoFilledForCode !== code) {
+            els.singleText.value = '';
+            state.singleTextAutoFilledForCode = null;
+            renderPreview();
+          }
+          return;
+        }
+
+        const local = getProductFromDict(code);
+        if (local) {
+          const canReplace = !els.singleText.value.trim() || state.singleTextManualForCode !== code;
+          if (canReplace || opts.forceFill) {
+            els.singleText.value = local.name;
+            state.singleTextAutoFilledForCode = code;
+            state.singleTextManualForCode = null;
+            renderPreview();
+          }
+          setSingleLookupPill(`사전: ${local.source || '저장됨'}`);
+          return;
+        }
+
+        // Clear stale auto-filled product name when switching to an unknown barcode
+        if (state.singleTextAutoFilledForCode && state.singleTextAutoFilledForCode !== code) {
+          els.singleText.value = '';
+          state.singleTextAutoFilledForCode = null;
+          renderPreview();
+        }
+        setSingleLookupPill('');
+
+        if (!isNumericProductBarcode(code) || window.location.protocol === 'file:') return;
+
+        const reqSeq = ++singleLookupSeq;
+        singleLookupTimer = setTimeout(async () => {
+          setSingleLookupPill('상품명 조회 중...', 'loading');
+          const res = await lookupProductByCode(code, { autoSave: true });
+          if (reqSeq !== singleLookupSeq || normalizeProductCode(els.singleCode.value) !== code) return;
+
+          if (res.found) {
+            const canReplace = !els.singleText.value.trim() || state.singleTextManualForCode !== code;
+            if (canReplace || opts.forceFill) {
+              els.singleText.value = res.name;
+              state.singleTextAutoFilledForCode = code;
+              state.singleTextManualForCode = null;
+              renderPreview();
+            }
+            setSingleLookupPill(`${res.source} 자동 입력`);
+          } else {
+            setSingleLookupPill('');
+          }
+        }, opts.immediate ? 0 : 380);
+      }
+
+      async function handleManualSingleLookup() {
+        const code = normalizeProductCode(els.singleCode.value);
+        if (!code) { showToast('먼저 바코드 번호를 입력해 주세요.', 'error'); els.singleCode.focus(); return; }
+        setSingleLookupPill('상품명 조회 중...', 'loading');
+        const res = await lookupProductByCode(code, { bypassCache: true, autoSave: true });
+        if (res.found) {
+          els.singleText.value = res.name;
+          state.singleTextAutoFilledForCode = code;
+          renderPreview();
+          setSingleLookupPill(`${res.source} 조회 완료`);
+          showToast(`상품명 조회 완료: ${res.name}`);
+        } else {
+          setSingleLookupPill('');
+          if (res.warning) {
+            showToast(`식약처 API 오류: ${res.warning}`, 'warn');
+          } else if (res.reason) {
+            showToast(res.reason, 'warn');
+          } else if (!res.foodApiConfigured && window.location.protocol !== 'file:') {
+            showToast('등록된 상품명이 없습니다. 상품명을 입력 후 "+ 사전에 저장"하거나 상품 사전에서 식약처 API 키를 연결하세요.', 'warn');
+          } else {
+            showToast('등록된 상품명을 찾지 못했습니다. 상품명을 직접 입력하고 "+ 사전에 저장"을 누르면 다음부터 자동 표시됩니다.', 'warn');
+          }
+        }
+      }
+
+      async function handleBatchLookupMissing() {
+        const targetEl = state.batchSubMode === 'split' ? els.batchProdInput : els.batchInput;
+        const lines = targetEl.value.split(/\r?\n/);
+        const candidates = new Set();
+        lines.forEach((rawLine, idx) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          if (state.batchSubMode === 'unified' && idx === 0 && els.batchSkipHeader.checked) return;
+          const cols = parseBatchLine(line);
+          const code = normalizeProductCode(cols[0]);
+          const text = String(cols[1] || '').trim();
+          if (!text && isNumericProductBarcode(code) && !getProductFromDict(code)) {
+            candidates.add(code.replace(/[\s-]/g, ''));
+          }
+        });
+
+        const list = Array.from(candidates).slice(0, 30);
+        if (list.length === 0) {
+          showToast('조회할 미등록 숫자 상품 바코드가 없습니다.');
+          return;
+        }
+        els.batchLookupMissingBtn.disabled = true;
+        els.batchLookupMissingBtn.textContent = `조회 중 (0/${list.length})...`;
+        let foundCount = 0;
+        for (let i = 0; i < list.length; i++) {
+          els.batchLookupMissingBtn.textContent = `조회 중 (${i + 1}/${list.length})...`;
+          const res = await lookupProductByCode(list[i], { autoSave: true });
+          if (res.found) foundCount++;
+        }
+        els.batchLookupMissingBtn.disabled = false;
+        els.batchLookupMissingBtn.textContent = '미등록 상품 조회';
+        renderPreview();
+        showToast(foundCount > 0
+          ? `${list.length}건 중 ${foundCount}건 상품명을 찾아 사전에 자동 반영했습니다.`
+          : `${list.length}건 중 외부 DB에서 찾은 상품이 없습니다. 상품 사전에 직접 등록해 주세요.`,
+          foundCount > 0 ? 'default' : 'warn'
+        );
+      }
+
+      /* -------------------------------------------------------------------------
+       * Pure-JS EAN-13 Scanline Decoder (Fallback when BarcodeDetector unavailable)
+       * + Native BarcodeDetector multi-region scan for photos & screenshots
+       * ------------------------------------------------------------------------- */
+      const EAN13_L = [
+        [3,2,1,1],[2,2,2,1],[2,1,2,2],[1,4,1,1],[1,1,3,2],
+        [1,2,3,1],[1,1,1,4],[1,3,1,2],[1,2,1,3],[3,1,1,2]
+      ];
+      const EAN13_G = EAN13_L.map(p => [p[3], p[2], p[1], p[0]]);
+      const EAN13_PARITY = [
+        'LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG',
+        'LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'
+      ];
+
+      function matchEanDigit(runs, offset, tables) {
+        const sum = runs[offset] + runs[offset + 1] + runs[offset + 2] + runs[offset + 3];
+        if (sum <= 0) return null;
+        let best = null;
+        let bestErr = 0.72;
+        for (let t = 0; t < tables.length; t++) {
+          const { kind, list } = tables[t];
+          for (let d = 0; d < 10; d++) {
+            const pat = list[d];
+            let err = 0;
+            for (let k = 0; k < 4; k++) {
+              err += Math.abs((runs[offset + k] * 7) / sum - pat[k]);
+            }
+            if (err < bestErr) {
+              bestErr = err;
+              best = { digit: d, kind, err };
+            }
+          }
+        }
+        return best;
+      }
+
+      function tryDecodeEan13Runs(runs) {
+        if (runs.length < 59) return null;
+        for (let i = 0; i <= runs.length - 59; i++) {
+          // Guard start (B,W,B) & center (W,B,W,B,W) & end (B,W,B) ratio sanity
+          const s0 = runs[i], s1 = runs[i + 1], s2 = runs[i + 2];
+          const unit = (s0 + s1 + s2) / 3;
+          if (unit < 0.7) continue;
+          if (Math.max(s0, s1, s2) > unit * 1.95 || Math.min(s0, s1, s2) < unit * 0.42) continue;
+
+          const cStart = i + 27;
+          const cAvg = (runs[cStart] + runs[cStart + 1] + runs[cStart + 2] + runs[cStart + 3] + runs[cStart + 4]) / 5;
+          if (Math.abs(cAvg - unit) > unit * 0.65) continue;
+
+          const eStart = i + 56;
+          const eAvg = (runs[eStart] + runs[eStart + 1] + runs[eStart + 2]) / 3;
+          if (Math.abs(eAvg - unit) > unit * 0.65) continue;
+
+          const leftDigits = [];
+          let parity = '';
+          let ok = true;
+          for (let g = 0; g < 6; g++) {
+            const m = matchEanDigit(runs, i + 3 + g * 4, [
+              { kind: 'L', list: EAN13_L },
+              { kind: 'G', list: EAN13_G }
+            ]);
+            if (!m) { ok = false; break; }
+            leftDigits.push(m.digit);
+            parity += m.kind;
+          }
+          if (!ok) continue;
+
+          const firstDigit = EAN13_PARITY.indexOf(parity);
+          if (firstDigit < 0) continue;
+
+          const rightDigits = [];
+          for (let g = 0; g < 6; g++) {
+            const m = matchEanDigit(runs, i + 32 + g * 4, [{ kind: 'R', list: EAN13_L }]);
+            if (!m) { ok = false; break; }
+            rightDigits.push(m.digit);
+          }
+          if (!ok) continue;
+
+          const digits = [firstDigit, ...leftDigits, ...rightDigits];
+          let checksum = 0;
+          for (let k = 0; k < 12; k++) {
+            checksum += digits[k] * (k % 2 === 0 ? 1 : 3);
+          }
+          if ((10 - (checksum % 10)) % 10 === digits[12]) {
+            return digits.join('');
+          }
+        }
+        return null;
+      }
+
+      function decodeEan13FromCanvas(canvas) {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w < 60 || h < 10) return null;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const img = ctx.getImageData(0, 0, w, h).data;
+        const votes = new Map();
+
+        const sampleRows = 28;
+        const threshFactors = [0.5, 0.42, 0.58];
+        for (let r = 1; r <= sampleRows; r++) {
+          const y = Math.min(h - 1, Math.floor((h * r) / (sampleRows + 1)));
+          const rowOff = y * w * 4;
+          const lum = new Uint8Array(w);
+          let minL = 255, maxL = 0;
+          for (let x = 0; x < w; x++) {
+            const p = rowOff + x * 4;
+            const v = (img[p] * 77 + img[p + 1] * 150 + img[p + 2] * 29) >> 8;
+            lum[x] = v;
+            if (v < minL) minL = v;
+            if (v > maxL) maxL = v;
+          }
+          if (maxL - minL < 28) continue;
+
+          for (let tf = 0; tf < threshFactors.length; tf++) {
+            const thr = minL + (maxL - minL) * threshFactors[tf];
+            const runs = [];
+            let inDark = false;
+            let cur = 0;
+            for (let x = 0; x < w; x++) {
+              const dark = lum[x] < thr;
+              if (runs.length === 0 && !inDark) {
+                if (dark) { inDark = true; cur = 1; }
+              } else if (dark === inDark) {
+                cur++;
+              } else {
+                runs.push(cur);
+                inDark = dark;
+                cur = 1;
+              }
+            }
+            if (cur > 0 && inDark) runs.push(cur);
+
+            const code = tryDecodeEan13Runs(runs) || tryDecodeEan13Runs(runs.slice().reverse());
+            if (code) {
+              const nextVotes = (votes.get(code) || 0) + 1;
+              votes.set(code, nextVotes);
+              if (nextVotes >= 2) return code;
+            }
+          }
+        }
+        let bestCode = null, bestVotes = 0;
+        votes.forEach((v, k) => { if (v > bestVotes) { bestVotes = v; bestCode = k; } });
+        return bestCode;
+      }
+
+      async function detectWithNativeDetector(sourceCanvas) {
+        if (!('BarcodeDetector' in window)) return null;
+        try {
+          const detector = new window.BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar']
+          });
+          const res = await detector.detect(sourceCanvas);
+          if (Array.isArray(res) && res.length > 0 && res[0].rawValue) {
+            return String(res[0].rawValue).trim();
+          }
+        } catch {}
+        return null;
+      }
+
+      function makeCroppedScaledCanvas(srcImg, sx, sy, sw, sh, scale = 1) {
+        const c = document.createElement('canvas');
+        const maxDim = 2200;
+        const targetW = Math.min(maxDim, Math.max(1, Math.round(sw * scale)));
+        const targetH = Math.min(maxDim, Math.max(1, Math.round(sh * scale)));
+        c.width = targetW;
+        c.height = targetH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(srcImg, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        return c;
+      }
+
+      async function scanBarcodeFromImage(srcImg, cropRect = null) {
+        const iw = srcImg.naturalWidth || srcImg.width;
+        const ih = srcImg.naturalHeight || srcImg.height;
+        if (!iw || !ih) return null;
+
+        if (cropRect && cropRect.w > 10 && cropRect.h > 10) {
+          const upscaled = makeCroppedScaledCanvas(srcImg, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 2.6);
+          const nativeVal = await detectWithNativeDetector(upscaled);
+          if (nativeVal) return nativeVal;
+          return decodeEan13FromCanvas(upscaled);
+        }
+
+        // Pass 1: full image
+        const fullCanvas = makeCroppedScaledCanvas(srcImg, 0, 0, iw, ih, iw < 900 ? 2 : 1);
+        let found = await detectWithNativeDetector(fullCanvas);
+        if (found) return found;
+        found = decodeEan13FromCanvas(fullCanvas);
+        if (found) return found;
+
+        // Pass 2: multi-region 2x tiles (great for full Coupang screenshots where package barcode is smaller)
+        const regions = [
+          { x: 0, y: Math.floor(ih * 0.25), w: iw, h: Math.floor(ih * 0.45) },
+          { x: 0, y: Math.floor(ih * 0.50), w: iw, h: Math.floor(ih * 0.50) },
+          { x: Math.floor(iw * 0.25), y: Math.floor(ih * 0.25), w: Math.floor(iw * 0.75), h: Math.floor(ih * 0.45) },
+          { x: 0, y: 0, w: iw, h: Math.floor(ih * 0.45) }
+        ];
+        for (const r of regions) {
+          if (r.w < 40 || r.h < 40) continue;
+          const tile = makeCroppedScaledCanvas(srcImg, r.x, r.y, r.w, r.h, 2.2);
+          found = await detectWithNativeDetector(tile);
+          if (found) return found;
+          found = decodeEan13FromCanvas(tile);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      // Photo Scanner Modal State & Interactive Crop
+      const photoScanState = {
+        img: null,
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        curX: 0,
+        curY: 0
+      };
+
+      function setPhotoScanStatus(text, type = 'default') {
+        els.photoScanStatus.textContent = text;
+        els.photoScanStatus.className = 'photo-result-status' + (type === 'ok' ? ' ok' : type === 'warn' ? ' warn' : '');
+      }
+
+      function drawPhotoPreviewCanvas(selRect = null) {
+        const img = photoScanState.img;
+        if (!img) return;
+        const canvas = els.photoScanCanvas;
+        const maxW = 500;
+        const maxH = 290;
+        const ratio = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        if (selRect && selRect.w > 4 && selRect.h > 4) {
+          ctx.fillStyle = 'rgba(29, 78, 216, 0.16)';
+          ctx.strokeStyle = '#3b82f6';
+          ctx.lineWidth = 2;
+          ctx.fillRect(selRect.x, selRect.y, selRect.w, selRect.h);
+          ctx.strokeRect(selRect.x, selRect.y, selRect.w, selRect.h);
+        }
+      }
+
+      async function handlePhotoCodeDetected(code, fromCrop = false) {
+        els.photoCodeInput.value = code;
+        setPhotoScanStatus(`바코드 인식 완료: ${code} — 상품명 조회 중...`, 'ok');
+        const res = await lookupProductByCode(code, { autoSave: false });
+        if (res.found) {
+          els.photoNameInput.value = res.name;
+          setPhotoScanStatus(`인식 완료 (${code}) · ${res.source} 상품명 자동 입력됨!`, 'ok');
+        } else {
+          setPhotoScanStatus(
+            `바코드 인식 완료 (${code})${fromCrop ? ' [영역 스캔]' : ''}. 등록된 상품명이 없어 아래에 직접 입력해 저장할 수 있습니다.`,
+            'ok'
+          );
+          els.photoNameInput.focus();
+        }
+      }
+
+      function loadPhotoImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('이미지 파일만 불러올 수 있습니다.', 'error');
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = async () => {
+          URL.revokeObjectURL(url);
+          photoScanState.img = img;
+          els.photoCanvasWrap.classList.remove('hidden');
+          els.photoCropHint.classList.remove('hidden');
+          drawPhotoPreviewCanvas();
+          setPhotoScanStatus('사진에서 바코드를 분석하는 중입니다...', 'default');
+          const code = await scanBarcodeFromImage(img, null);
+          if (code) {
+            await handlePhotoCodeDetected(code, false);
+          } else {
+            setPhotoScanStatus(
+              '자동 인식에 실패했습니다. 위 사진에서 바코드 부분만 손가락/마우스로 드래그하거나, 아래 입력칸에 바코드 숫자를 직접 입력해 주세요.',
+              'warn'
+            );
+            els.photoCodeInput.focus();
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('이미지를 불러오지 못했습니다.', 'error');
+        };
+        img.src = url;
+      }
+
+      function openPhotoScanModal() {
+        els.photoScanBackdrop.classList.add('open');
+      }
+
+      function closePhotoScanModal() {
+        els.photoScanBackdrop.classList.remove('open');
+      }
+
+      function initProductDictionaryAndScanner() {
+        updateDictCountBadge();
+        checkLookupApiStatus();
+
+        // Header & Drawer open/close
+        els.openDictBtn.addEventListener('click', openDictDrawer);
+        els.closeDictBtn.addEventListener('click', closeDictDrawer);
+        els.dictBackdrop.addEventListener('click', (e) => { if (e.target === els.dictBackdrop) closeDictDrawer(); });
+
+        // Dictionary form actions
+        els.dictOpenPhotoBtn.addEventListener('click', openPhotoScanModal);
+        els.dictCancelEditBtn.addEventListener('click', resetDictForm);
+        els.dictLookupBtn.addEventListener('click', async () => {
+          const code = normalizeProductCode(els.dictCodeInput.value);
+          if (!code) { showToast('바코드 번호를 먼저 입력해 주세요.', 'error'); return; }
+          els.dictLookupBtn.textContent = '조회 중...';
+          const res = await lookupProductByCode(code, { skipDict: true, bypassCache: true, autoSave: false });
+          els.dictLookupBtn.textContent = 'API 자동 조회';
+          if (res.found) {
+            els.dictNameInput.value = res.name;
+            showToast(`${res.source}에서 상품명을 찾았습니다.`);
+          } else {
+            showToast(res.reason || '외부 DB에 등록되지 않은 상품입니다. 상품명을 직접 입력해 주세요.', 'warn');
+          }
+        });
+
+        els.dictSaveBtn.addEventListener('click', () => {
+          const code = normalizeProductCode(els.dictCodeInput.value);
+          const name = els.dictNameInput.value.trim();
+          if (!code || !name) { showToast('바코드 번호와 상품명을 모두 입력해 주세요.', 'error'); return; }
+          if (state.editingDictCode && state.editingDictCode !== code) {
+            delete state.productDict[state.editingDictCode];
+          }
+          setProductInDict(code, name, '직접 등록');
+          resetDictForm();
+          renderPreview();
+          showToast(`상품 사전에 저장되었습니다: ${name}`);
+        });
+
+        els.dictBulkSaveBtn.addEventListener('click', () => {
+          const raw = els.dictBulkInput.value;
+          if (!raw.trim()) { showToast('등록할 바코드와 상품명을 입력해 주세요.', 'error'); return; }
+          const n = bulkImportProductLines(raw, '엑셀 일괄');
+          if (n > 0) {
+            els.dictBulkInput.value = '';
+            showToast(`${n}개 상품이 상품 사전에 저장되었습니다.`);
+          } else {
+            showToast('바코드와 상품명이 쉼표(,) 또는 탭으로 구분된 줄이 없습니다.', 'warn');
+          }
+        });
+
+        els.dictSearchInput.addEventListener('input', renderProductDictList);
+
+        els.dictList.addEventListener('click', (e) => {
+          const applyBtn = e.target.closest('[data-dict-apply]');
+          if (applyBtn) {
+            const code = applyBtn.dataset.dictApply;
+            const info = state.productDict[code];
+            if (!info) return;
+            clearTimeout(singleLookupTimer);
+            singleLookupSeq++;
+            switchMode('single');
+            els.singleCode.value = code;
+            els.singleText.value = info.name;
+            state.singleTextAutoFilledForCode = code;
+            state.singleTextManualForCode = null;
+            setSingleLookupPill(`사전: ${info.source || '저장됨'}`);
+            singleScannerHook.syncValue();
+            renderPreview();
+            closeDictDrawer();
+            showToast(`"${info.name}" 바코드를 적용했습니다.`);
+            return;
+          }
+          const editBtn = e.target.closest('[data-dict-edit]');
+          if (editBtn) {
+            const code = editBtn.dataset.dictEdit;
+            const info = state.productDict[code];
+            if (!info) return;
+            state.editingDictCode = code;
+            els.dictFormHeading.textContent = '상품 정보 수정';
+            els.dictSaveBtn.textContent = '수정 저장';
+            els.dictCancelEditBtn.classList.remove('hidden');
+            els.dictCodeInput.value = code;
+            els.dictNameInput.value = info.name;
+            els.dictNameInput.focus();
+            return;
+          }
+          const delBtn = e.target.closest('[data-dict-del]');
+          if (delBtn) {
+            deleteProductFromDict(delBtn.dataset.dictDel);
+            renderPreview();
+            showToast('상품 사전에서 삭제했습니다.');
+          }
+        });
+
+        // Dictionary export / import / clear
+        els.dictExportCsvBtn.addEventListener('click', () => {
+          const entries = Object.entries(state.productDict);
+          if (entries.length === 0) { showToast('내보낼 상품이 없습니다.', 'error'); return; }
+          const rows = [['바코드', '상품명', '출처']];
+          entries.forEach(([c, info]) => {
+            rows.push([
+              `"${c.replace(/"/g, '""')}"`,
+              `"${String(info.name || '').replace(/"/g, '""')}"`,
+              `"${String(info.source || '').replace(/"/g, '""')}"`
+            ]);
+          });
+          const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+          triggerDownload(url, `product_dict_${entries.length}ea.csv`);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('상품 사전을 CSV로 저장했습니다.');
+        });
+
+        els.dictExportJsonBtn.addEventListener('click', () => {
+          const entries = Object.keys(state.productDict);
+          if (entries.length === 0) { showToast('백업할 상품이 없습니다.', 'error'); return; }
+          const url = URL.createObjectURL(new Blob([JSON.stringify(state.productDict, null, 2)], { type: 'application/json' }));
+          triggerDownload(url, `product_dict_${entries.length}ea.json`);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('상품 사전 JSON 백업 파일을 저장했습니다.');
+        });
+
+        els.dictImportInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const buf = await file.arrayBuffer();
+            let text;
+            try {
+              text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+            } catch {
+              text = new TextDecoder('euc-kr').decode(buf);
+            }
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const parsed = JSON.parse(text);
+              if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+              let imported = 0;
+              Object.entries(parsed).forEach(([k, v]) => {
+                const code = normalizeProductCode(k);
+                const name = typeof v === 'string' ? v.trim() : (v && typeof v.name === 'string' ? v.name.trim() : '');
+                if (code && name) {
+                  state.productDict[code] = {
+                    name,
+                    source: (v && v.source) || '가져오기',
+                    updatedAt: (v && v.updatedAt) || Date.now()
+                  };
+                  imported++;
+                }
+              });
+              saveProductDict();
+              updateDictCountBadge();
+              renderProductDictList();
+              renderPreview();
+              showToast(`JSON에서 ${imported}개 상품을 불러왔습니다.`);
+            } else {
+              const n = bulkImportProductLines(text, 'CSV 가져오기');
+              showToast(n > 0 ? `파일에서 ${n}개 상품을 불러왔습니다.` : '유효한 상품 목록을 찾지 못했습니다.', n > 0 ? 'default' : 'warn');
+            }
+          } catch {
+            showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
+          }
+          e.target.value = '';
+        });
+
+        els.dictClearAllBtn.addEventListener('click', () => {
+          const total = Object.keys(state.productDict).length;
+          if (total === 0) return;
+          if (!window.confirm(`저장된 상품 사전 ${total}건을 모두 삭제할까요?`)) return;
+          state.productDict = {};
+          saveProductDict();
+          updateDictCountBadge();
+          renderProductDictList();
+          renderPreview();
+          showToast('상품 사전을 모두 비웠습니다.');
+        });
+
+        // Single & Batch quick triggers
+        els.singlePhotoScanBtn.addEventListener('click', openPhotoScanModal);
+        els.batchPhotoScanBtn.addEventListener('click', openPhotoScanModal);
+        els.singleLookupBtn.addEventListener('click', handleManualSingleLookup);
+        els.singleSaveDictBtn.addEventListener('click', () => {
+          const code = normalizeProductCode(els.singleCode.value);
+          const name = els.singleText.value.trim();
+          if (!code || !name) return;
+          setProductInDict(code, name, '직접 등록');
+          state.singleTextAutoFilledForCode = code;
+          setSingleLookupPill('사전에 저장됨');
+          renderPreview();
+          showToast(`상품 사전에 저장되었습니다: ${name}`);
+        });
+        els.batchLookupMissingBtn.addEventListener('click', handleBatchLookupMissing);
+        els.batchUseDict.addEventListener('change', () => {
+          state.settings.useProductDict = els.batchUseDict.checked;
+          saveSettings();
+          renderPreview();
+        });
+
+        // Photo Scanner Modal events
+        els.closePhotoScanBtn.addEventListener('click', closePhotoScanModal);
+        els.photoScanBackdrop.addEventListener('click', (e) => { if (e.target === els.photoScanBackdrop) closePhotoScanModal(); });
+        els.photoFileInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) loadPhotoImageFile(f);
+          e.target.value = '';
+        });
+        els.photoCameraInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) loadPhotoImageFile(f);
+          e.target.value = '';
+        });
+
+        // Clipboard screenshot paste when Photo Modal is open
+        window.addEventListener('paste', (e) => {
+          if (!els.photoScanBackdrop.classList.contains('open')) return;
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+              const file = items[i].getAsFile();
+              if (file) {
+                e.preventDefault();
+                loadPhotoImageFile(file);
+                return;
+              }
+            }
+          }
+        });
+
+        // Drag-to-crop re-scan on canvas (mouse + touch)
+        const getCanvasPt = (e) => {
+          const rect = els.photoScanCanvas.getBoundingClientRect();
+          const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+          const scaleX = els.photoScanCanvas.width / Math.max(1, rect.width);
+          const scaleY = els.photoScanCanvas.height / Math.max(1, rect.height);
+          return {
+            x: clamp((pt.clientX - rect.left) * scaleX, 0, els.photoScanCanvas.width),
+            y: clamp((pt.clientY - rect.top) * scaleY, 0, els.photoScanCanvas.height)
+          };
+        };
+
+        const startCrop = (e) => {
+          if (!photoScanState.img) return;
+          const pt = getCanvasPt(e);
+          photoScanState.dragging = true;
+          photoScanState.startX = pt.x;
+          photoScanState.startY = pt.y;
+          photoScanState.curX = pt.x;
+          photoScanState.curY = pt.y;
+        };
+
+        const moveCrop = (e) => {
+          if (!photoScanState.dragging || !photoScanState.img) return;
+          e.preventDefault();
+          const pt = getCanvasPt(e);
+          photoScanState.curX = pt.x;
+          photoScanState.curY = pt.y;
+          const x = Math.min(photoScanState.startX, photoScanState.curX);
+          const y = Math.min(photoScanState.startY, photoScanState.curY);
+          const w = Math.abs(photoScanState.curX - photoScanState.startX);
+          const h = Math.abs(photoScanState.curY - photoScanState.startY);
+          drawPhotoPreviewCanvas({ x, y, w, h });
+        };
+
+        const endCrop = async () => {
+          if (!photoScanState.dragging || !photoScanState.img) return;
+          photoScanState.dragging = false;
+          const x = Math.min(photoScanState.startX, photoScanState.curX);
+          const y = Math.min(photoScanState.startY, photoScanState.curY);
+          const w = Math.abs(photoScanState.curX - photoScanState.startX);
+          const h = Math.abs(photoScanState.curY - photoScanState.startY);
+          if (w < 14 || h < 8) return;
+
+          const img = photoScanState.img;
+          const rx = img.naturalWidth / els.photoScanCanvas.width;
+          const ry = img.naturalHeight / els.photoScanCanvas.height;
+          setPhotoScanStatus('선택한 바코드 영역을 확대 분석 중...', 'default');
+          const code = await scanBarcodeFromImage(img, {
+            x: Math.floor(x * rx),
+            y: Math.floor(y * ry),
+            w: Math.ceil(w * rx),
+            h: Math.ceil(h * ry)
+          });
+          if (code) {
+            await handlePhotoCodeDetected(code, true);
+          } else {
+            setPhotoScanStatus('선택 영역에서 바코드를 읽지 못했습니다. 바코드 전체(좌우 흰 여백 포함)를 넓게 드래그하거나 숫자를 직접 입력해 주세요.', 'warn');
+          }
+        };
+
+        els.photoScanCanvas.addEventListener('mousedown', startCrop);
+        window.addEventListener('mousemove', moveCrop);
+        window.addEventListener('mouseup', endCrop);
+        els.photoScanCanvas.addEventListener('touchstart', startCrop, { passive: true });
+        els.photoScanCanvas.addEventListener('touchmove', moveCrop, { passive: false });
+        els.photoScanCanvas.addEventListener('touchend', endCrop);
+
+        els.photoLookupBtn.addEventListener('click', async () => {
+          const code = normalizeProductCode(els.photoCodeInput.value);
+          if (!code) { showToast('바코드 번호를 먼저 입력해 주세요.', 'error'); return; }
+          els.photoLookupBtn.textContent = '조회 중...';
+          const res = await lookupProductByCode(code, { bypassCache: true, autoSave: false });
+          els.photoLookupBtn.textContent = '상품명 조회';
+          if (res.found) {
+            els.photoNameInput.value = res.name;
+            setPhotoScanStatus(`${res.source}에서 상품명을 찾았습니다: ${res.name}`, 'ok');
+          } else {
+            setPhotoScanStatus(res.reason || '등록된 상품명이 없습니다. 아래에 상품명을 직접 입력해 저장하세요.', 'warn');
+          }
+        });
+
+        const commitPhotoDictIfChecked = (code, name) => {
+          if (els.photoSaveDict.checked && code && name) {
+            setProductInDict(code, name, '사진 인식');
+          }
+        };
+
+        els.photoSaveOnlyBtn.addEventListener('click', () => {
+          const code = normalizeProductCode(els.photoCodeInput.value);
+          const name = els.photoNameInput.value.trim();
+          if (!code || !name) { showToast('바코드 번호와 상품명을 모두 입력해 주세요.', 'error'); return; }
+          setProductInDict(code, name, '사진 인식');
+          renderPreview();
+          closePhotoScanModal();
+          showToast(`상품 사전에 저장되었습니다: ${name}`);
+        });
+
+        els.photoApplySingleBtn.addEventListener('click', () => {
+          const code = normalizeProductCode(els.photoCodeInput.value);
+          const name = els.photoNameInput.value.trim();
+          if (!code) { showToast('바코드 번호를 입력해 주세요.', 'error'); return; }
+          commitPhotoDictIfChecked(code, name);
+          clearTimeout(singleLookupTimer);
+          singleLookupSeq++;
+          switchMode('single');
+          els.singleCode.value = code;
+          els.singleText.value = name;
+          state.singleTextAutoFilledForCode = name ? code : null;
+          state.singleTextManualForCode = null;
+          setSingleLookupPill(name ? (els.photoSaveDict.checked ? '사전: 사진 인식' : '사진 인식 적용') : '');
+          singleScannerHook.syncValue();
+          renderPreview();
+          closePhotoScanModal();
+          showToast(name ? `바코드 및 상품명(${name}) 적용 완료` : `바코드(${code}) 적용 완료`);
+        });
+
+        els.photoApplyBatchBtn.addEventListener('click', () => {
+          const code = normalizeProductCode(els.photoCodeInput.value);
+          const name = els.photoNameInput.value.trim();
+          if (!code) { showToast('바코드 번호를 입력해 주세요.', 'error'); return; }
+          commitPhotoDictIfChecked(code, name);
+          switchMode('batch');
+          const line = name ? `${code}, ${name}` : code;
+          const targetEl = state.batchSubMode === 'split' ? els.batchProdInput : els.batchInput;
+          targetEl.value = targetEl.value.trim() ? `${targetEl.value.replace(/\s+$/, '')}\n${line}` : line;
+          batchUnifiedHook.syncLen();
+          batchProdHook.syncLen();
+          renderPreview();
+          closePhotoScanModal();
+          showToast(`여러 개 생성 목록에 추가됨: ${code}`);
+        });
+      }
+
+      /* =========================================================================
        * 15. Initial Boot
        * ========================================================================= */
       syncSettingsToUI();
+      initProductDictionaryAndScanner();
       renderRecentChips();
       els.singleCode.value = '182-RCRT1-1-111';
       els.singleText.value = '대전1 A구역 토트';
+      state.singleTextAutoFilledForCode = '182-RCRT1-1-111';
       singleScannerHook.syncValue();
       renderPreview();
       initBookmarkPrompt();
