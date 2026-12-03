@@ -168,11 +168,11 @@
       color: var(--ink-2);
       font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 9px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: background-color 0.12s ease, color 0.12s ease;
       white-space: nowrap;
     }
@@ -205,12 +205,12 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .header-actions .btn {
-      padding: 7px 10px;
+      padding: 7px 9px;
       font-size: 12.5px;
       gap: 5px;
     }
@@ -218,8 +218,8 @@
     #header-live-clock {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
@@ -246,14 +246,14 @@
     }
 
     #header-live-clock .clock-ampm {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--ink-2);
     }
 
     #header-live-clock .clock-time {
       font-family: var(--font-mono);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--ink);
       letter-spacing: 0.01em;
@@ -263,7 +263,7 @@
       color: var(--accent);
     }
 
-    @media (max-width: 1240px) {
+    @media (max-width: 1300px) {
       .header-actions .kbd {
         display: none;
       }
@@ -1075,7 +1075,7 @@
       border-radius: var(--radius-md);
       padding: 12px 14px;
       display: grid;
-      grid-template-columns: auto minmax(160px, 1.15fr) minmax(140px, 1.3fr) auto;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
       gap: 12px;
       box-shadow: var(--shadow-sm);
@@ -1153,33 +1153,57 @@
       color: var(--ink-3);
     }
 
-    .fail-memo-input {
-      width: 100%;
-      border: 1px solid transparent;
-      background: var(--bg-subtle);
-      border-radius: 6px;
-      padding: 6px 9px;
-      font-size: 12.5px;
-      color: var(--ink-2);
-    }
-
-    .fail-memo-input:hover {
-      border-color: var(--ui-border);
-      background: #ffffff;
-    }
-
-    .fail-memo-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #ffffff;
-      box-shadow: 0 0 0 2px var(--accent-ring);
-    }
-
     .fail-row-actions {
       display: flex;
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
+    }
+
+    /* ================= Damage Mode Controls ================= */
+    .damage-reason-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .damage-reason-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .damage-reason-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .damage-reason-btn.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.24);
+    }
+
+    .damage-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .damage-action-row .btn {
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     /* ================= Paper Sheet & Label Rendering ================= */
@@ -2222,7 +2246,7 @@
       </div>
       <div class="brand-text">
         <h1 id="site-title-heading">대전1 바코드 생성기</h1>
-        <span class="version-tag">v3.5</span>
+        <span class="version-tag">v3.6</span>
       </div>
     </div>
 
@@ -2233,6 +2257,7 @@
         <span>재고비우기 실패</span>
         <span class="tab-badge hidden" id="fail-pending-badge">0</span>
       </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-btn-damage" data-mode="damage">파손</button>
     </nav>
 
     <button type="button" id="header-live-clock" aria-live="off" title="현재 시각 (클릭하여 12시간 / 24시간 표시 전환)">
@@ -2495,28 +2520,6 @@
           </div>
         </div>
 
-        <div class="field">
-          <div class="field-label-row">
-            <label for="fail-memo-input">실패 사유 · 메모 (선택)</label>
-            <span class="field-hint">빠른 태그 선택</span>
-          </div>
-          <div class="chip-row" id="fail-reason-chips">
-            <button type="button" class="chip active" data-reason="재고비우기 실패">재고비우기 실패</button>
-            <button type="button" class="chip" data-reason="재고 잔여">재고 잔여</button>
-            <button type="button" class="chip" data-reason="전산 오류">전산 오류</button>
-            <button type="button" class="chip" data-reason="파손·불량">파손·불량</button>
-            <button type="button" class="chip" data-reason="재확인 필요">재확인 필요</button>
-          </div>
-          <input
-            type="text"
-            id="fail-memo-input"
-            class="input"
-            value="재고비우기 실패"
-            placeholder="사유 또는 메모 입력"
-            style="margin-top: 4px;"
-          />
-        </div>
-
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <label class="check-label">
             <input type="checkbox" id="fail-auto-enter" checked />
@@ -2540,6 +2543,65 @@
             <button type="button" class="btn btn-sm" id="fail-bulk-add-btn">일괄 등록하기</button>
           </div>
         </details>
+      </section>
+
+      <!-- Mode 4: Damage Barcode Generator & Print -->
+      <section class="panel-section hidden" id="mode-damage">
+        <div class="section-head">
+          <h2 class="section-title">파손 바코드 생성 · 출력</h2>
+          <div class="chip-row">
+            <button type="button" class="chip accent" id="damage-photo-scan-btn" title="사진·카메라로 파손 상품 바코드 인식">사진 인식</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="damage-code">바코드 데이터</label>
+            <div class="chip-row">
+              <span id="damage-lookup-pill" class="lookup-status-pill hidden"></span>
+              <button type="button" class="chip" id="damage-lookup-btn" title="공용 상품 사전 및 식약처 API에서 상품명 자동 조회">상품명 조회</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input type="text" id="damage-code" class="input mono has-clear" placeholder="파손 상품 바코드를 입력하거나 스캔하세요" autocomplete="off" spellcheck="false" />
+            <button type="button" class="input-clear-btn hidden" id="damage-code-clear" aria-label="파손 바코드 지우기">&times;</button>
+          </div>
+          <div id="damage-product-readonly" class="product-readonly-box hidden" aria-live="polite">
+            <div class="product-readonly-main">
+              <span aria-hidden="true">🔒</span>
+              <span class="product-readonly-label">바코드 자동 상품명</span>
+              <strong id="damage-product-name-val" class="product-readonly-name"></strong>
+            </div>
+            <span id="damage-product-source-val" class="dict-source"></span>
+          </div>
+          <div id="damage-error-box" class="alert-box alert-danger hidden"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label>파손 사유</label>
+            <span class="field-hint">바코드 상단에 표시</span>
+          </div>
+          <div class="damage-reason-grid" id="damage-reason-group" role="radiogroup" aria-label="파손 사유 선택">
+            <button type="button" class="damage-reason-btn active" role="radio" aria-checked="true" data-damage-reason="리빈낙하">리빈낙하</button>
+            <button type="button" class="damage-reason-btn" role="radio" aria-checked="false" data-damage-reason="집품파손">집품파손</button>
+            <button type="button" class="damage-reason-btn" role="radio" aria-checked="false" data-damage-reason="포장파손">포장파손</button>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label for="damage-copies" style="font-weight: 600; color: var(--ink-2);">동일 라벨 출력 매수</label>
+          <div class="stepper">
+            <button type="button" id="damage-copies-dec" aria-label="매수 줄이기">−</button>
+            <input type="number" id="damage-copies" min="1" max="50" value="1" aria-label="출력 매수" />
+            <button type="button" id="damage-copies-inc" aria-label="매수 늘리기">+</button>
+          </div>
+        </div>
+
+        <div class="damage-action-row">
+          <button type="button" class="btn" id="damage-generate-btn">바코드 생성</button>
+          <button type="button" class="btn btn-primary" id="damage-print-btn" disabled>출력하기</button>
+        </div>
       </section>
 
       <!-- Paper & Print Layout Settings -->
@@ -2672,7 +2734,7 @@
                   <input type="checkbox" id="fail-today-only" />
                   오늘 기록만
                 </label>
-                <input type="text" id="fail-search-input" class="input" placeholder="토트·메모 검색..." style="width: 190px; padding: 6px 10px; font-size: 12.5px;" />
+                <input type="text" id="fail-search-input" class="input" placeholder="토트 바코드 검색..." style="width: 190px; padding: 6px 10px; font-size: 12.5px;" />
               </div>
             </div>
 
@@ -3303,7 +3365,7 @@
       }
 
       const state = {
-        mode: 'single',         // 'single' | 'batch' | 'fail'
+        mode: 'single',         // 'single' | 'batch' | 'fail' | 'damage'
         batchSubMode: 'unified', // 'unified' | 'split'
         failView: 'list',       // 'list' | 'barcode'
         failFilter: 'pending',  // 'pending' | 'all' | 'done'
@@ -3324,6 +3386,9 @@
         singleProductName: '',
         singleProductSource: '',
         singleTextIsSample: false,
+        damageReason: '리빈낙하', // '리빈낙하' | '집품파손' | '포장파손'
+        damageProductName: '',
+        damageProductSource: '',
         zoomMode: 'fit',
         editingRuleId: null,
         items: [],
@@ -3345,6 +3410,7 @@
         modeSingle: $('mode-single'),
         modeBatch: $('mode-batch'),
         modeFail: $('mode-fail'),
+        modeDamage: $('mode-damage'),
 
         openDictBtn: $('open-dict-btn'),
         dictCountBadge: $('dict-count-badge'),
@@ -3406,8 +3472,6 @@
         scannerAutoPill: $('scanner-auto-pill'),
         failScanInput: $('fail-scan-input'),
         failAddBtn: $('fail-add-btn'),
-        failReasonChips: $('fail-reason-chips'),
-        failMemoInput: $('fail-memo-input'),
         failAutoEnter: $('fail-auto-enter'),
         failBlockDup: $('fail-block-dup'),
         failBulkPaste: $('fail-bulk-paste'),
@@ -3430,6 +3494,23 @@
         failClearDoneBtn: $('fail-clear-done-btn'),
         failClearAllBtn: $('fail-clear-all-btn'),
         failListContainer: $('fail-list-container'),
+
+        // Damage mode
+        damagePhotoScanBtn: $('damage-photo-scan-btn'),
+        damageLookupPill: $('damage-lookup-pill'),
+        damageLookupBtn: $('damage-lookup-btn'),
+        damageCode: $('damage-code'),
+        damageCodeClear: $('damage-code-clear'),
+        damageProductReadonly: $('damage-product-readonly'),
+        damageProductNameVal: $('damage-product-name-val'),
+        damageProductSourceVal: $('damage-product-source-val'),
+        damageErrorBox: $('damage-error-box'),
+        damageReasonGroup: $('damage-reason-group'),
+        damageCopies: $('damage-copies'),
+        damageCopiesDec: $('damage-copies-dec'),
+        damageCopiesInc: $('damage-copies-inc'),
+        damageGenerateBtn: $('damage-generate-btn'),
+        damagePrintBtn: $('damage-print-btn'),
 
         // Paper layout
         paperSummaryHint: $('paper-summary-hint'),
@@ -3660,8 +3741,7 @@
           if (state.failFilter === 'done' && !entry.resolved) return false;
           if (todayOnly && formatDateStr(entry.createdAt) !== todayStr) return false;
           if (q) {
-            const hay = `${entry.code} ${entry.memo || ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
+            if (!String(entry.code || '').toLowerCase().includes(q)) return false;
           }
           return true;
         });
@@ -3801,12 +3881,70 @@
               const rule = matchRule(entry.code);
               items.push({
                 code: entry.code,
-                text: entry.memo || '',
+                productName: '',
+                text: '',
                 rule,
                 isRuleMatched: !!rule
               });
             }
           });
+        } else if (state.mode === 'damage') {
+          const code = els.damageCode.value.trim();
+          const copies = clamp(parseInt(els.damageCopies.value, 10) || 1, 1, 50);
+          els.damageCodeClear.classList.toggle('hidden', !els.damageCode.value);
+
+          let productName = '';
+          let productSource = '';
+          if (code && !matchRule(code)) {
+            const known = getKnownProduct(code);
+            if (known && known.name) {
+              productName = known.name;
+              productSource = known.source || '';
+            } else if (state.damageProductName) {
+              productName = state.damageProductName;
+              productSource = state.damageProductSource || '';
+            }
+          }
+
+          if (els.damageProductReadonly) {
+            if (productName) {
+              els.damageProductNameVal.textContent = productName;
+              els.damageProductSourceVal.textContent = productSource || '자동 조회';
+              els.damageProductReadonly.classList.remove('hidden');
+            } else {
+              els.damageProductReadonly.classList.add('hidden');
+            }
+          }
+
+          if (!code) {
+            els.damageErrorBox.classList.add('hidden');
+          } else {
+            const check = encodeCode128(code, encMode);
+            if (check.error) {
+              errors.push({ line: 1, code, message: check.error });
+              els.damageErrorBox.textContent = check.error;
+              els.damageErrorBox.classList.remove('hidden');
+            } else {
+              els.damageErrorBox.classList.add('hidden');
+              const damageRule = {
+                id: 'virtual-damage-badge',
+                pattern: '',
+                badgeText: `파손 · ${state.damageReason}`,
+                badgeStyle: 'box',
+                enabled: true
+              };
+              for (let c = 0; c < copies; c++) {
+                items.push({
+                  code,
+                  productName,
+                  text: '',
+                  rule: damageRule,
+                  isRuleMatched: false,
+                  isDamage: true
+                });
+              }
+            }
+          }
         }
 
         state.items = items;
@@ -3992,9 +4130,8 @@
         els.failPendingBadge.classList.toggle('hidden', pending === 0);
       }
 
-      function addFailLogItem(rawCode, rawMemo) {
+      function addFailLogItem(rawCode) {
         const code = String(rawCode || '').trim();
-        const memo = String(rawMemo || '').trim();
         if (!code) {
           showToast('토트 바코드를 입력하거나 스캔해 주세요.', 'error');
           return false;
@@ -4014,7 +4151,6 @@
         const entry = {
           id: 'fail-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           code,
-          memo: memo || '재고비우기 실패',
           resolved: false,
           createdAt: Date.now()
         };
@@ -4050,7 +4186,7 @@
               </svg>
             </div>
             <h2>${state.failLogs.length === 0 ? '등록된 재고비우기 실패 토트가 없습니다' : '조건에 맞는 기록이 없습니다'}</h2>
-            <p>왼쪽 입력창에 실패한 토트 바코드를 스캐너로 찍고 <strong>Enter</strong>를 누르면<br/>시간·사유와 함께 자동 저장됩니다.</p>
+            <p>왼쪽 입력창에 실패한 토트 바코드를 스캐너로 찍으면<br/>등록 시간과 함께 자동 저장됩니다.</p>
           `;
           list.appendChild(empty);
           return;
@@ -4081,7 +4217,6 @@
               </div>
               <span class="fail-time">${escapeXml(timeDisplay)}</span>
             </div>
-            <input type="text" class="fail-memo-input" data-fail-memo="${escapeXml(entry.id)}" value="${escapeXml(entry.memo || '')}" placeholder="사유·메모 입력" />
             <div class="fail-row-actions">
               <button type="button" class="btn btn-sm" data-fail-print="${escapeXml(entry.id)}" title="이 토트 바코드만 단일 생성으로 열어 인쇄">인쇄</button>
               <button type="button" class="btn btn-sm" data-fail-copy="${escapeXml(entry.id)}" title="토트 바코드 복사">복사</button>
@@ -4126,6 +4261,10 @@
         els.headerPngBtn.disabled = totalItems === 0;
         els.previewPrintBtn.disabled = totalItems === 0;
         els.previewPrintLabel.textContent = totalPages > 0 ? `바코드 인쇄하기 (${totalPages}장)` : '바코드 인쇄하기';
+        if (els.damagePrintBtn) {
+          els.damagePrintBtn.disabled = state.mode === 'damage' ? totalItems === 0 : !els.damageCode.value.trim();
+          els.damagePrintBtn.textContent = state.mode === 'damage' && totalPages > 0 ? `출력하기 (${totalPages}장)` : '출력하기';
+        }
 
         els.paperSummaryHint.textContent = '프린터 자동 인식 · 1장';
 
@@ -4499,11 +4638,14 @@
         els.modeSingle.classList.toggle('hidden', mode !== 'single');
         els.modeBatch.classList.toggle('hidden', mode !== 'batch');
         els.modeFail.classList.toggle('hidden', mode !== 'fail');
+        els.modeDamage.classList.toggle('hidden', mode !== 'damage');
 
         renderPreview();
 
         if (mode === 'fail') {
           setTimeout(() => els.failScanInput.focus(), 40);
+        } else if (mode === 'damage') {
+          setTimeout(() => els.damageCode.focus(), 40);
         }
       }
 
@@ -4705,8 +4847,12 @@
         showToast(enabled ? '스캐너 자동 Enter 켜짐 (엔터 없이 자동 입력)' : '스캐너 자동 Enter 꺼짐');
       }
 
-      // Single mode: replace old barcode cleanly if a new rapid scan burst arrives
-      function attachSingleScannerAutoReplace(inputEl) {
+      // Single / Damage mode: replace old barcode cleanly if a new rapid scan burst arrives
+      function attachSingleScannerAutoReplace(inputEl, opts = {}) {
+        const onScanned = typeof opts.onScanned === 'function'
+          ? opts.onScanned
+          : () => onSingleCodeChanged({ immediate: true });
+        const recordRecent = opts.recordRecent !== false;
         let lastTime = 0, burstChars = 0, prevVal = inputEl.value, burstStartVal = '', timer = null, wasPaste = false;
         const reset = () => { clearTimeout(timer); timer = null; lastTime = 0; burstChars = 0; burstStartVal = ''; };
 
@@ -4719,13 +4865,14 @@
               if (scanned && !/[^\x20-\x7E]/.test(scanned)) {
                 inputEl.value = scanned;
                 prevVal = scanned;
+                onScanned();
                 renderPreview();
               }
             }
             reset();
             if (e.key === 'Enter' || e.key === 'Tab') {
               e.preventDefault();
-              if (inputEl.value.trim()) saveRecent(inputEl.value.trim(), els.singleText.value.trim());
+              if (recordRecent && inputEl.value.trim()) saveRecent(inputEl.value.trim(), els.singleText.value.trim());
             }
           }
         });
@@ -4768,14 +4915,14 @@
                 if (scanned && !/[^\x20-\x7E]/.test(scanned)) {
                   inputEl.value = scanned;
                   prevVal = scanned;
-                  onSingleCodeChanged({ immediate: true, forceFill: true });
+                  onScanned();
                   renderPreview();
-                  saveRecent(scanned, els.singleText.value.trim());
+                  if (recordRecent) saveRecent(scanned, els.singleText.value.trim());
                   showToast(`스캔 자동 입력: ${scanned}`);
                 }
               } else if (!burstStartVal && cur.trim() && !/[^\x20-\x7E]/.test(cur.trim())) {
-                onSingleCodeChanged({ immediate: true, forceFill: true });
-                saveRecent(cur.trim(), els.singleText.value.trim());
+                onScanned();
+                if (recordRecent) saveRecent(cur.trim(), els.singleText.value.trim());
                 showToast(`스캔 자동 입력: ${cur.trim()}`);
               }
               reset();
@@ -4975,9 +5122,8 @@
         clearTimeout(failScanner.timer);
         failScanner.timer = null;
         const val = els.failScanInput.value.trim();
-        const memo = els.failMemoInput.value.trim();
         if (!val) return;
-        addFailLogItem(val, memo);
+        addFailLogItem(val);
         els.failScanInput.value = '';
         resetFailScanner();
         els.failScanInput.focus();
@@ -5048,6 +5194,7 @@
       document.addEventListener('keydown', (e) => {
         if (state.mode !== 'fail' || !state.settings.autoEnterScan) return;
         if (els.settingsBackdrop.classList.contains('open')) return;
+        if (els.dictBackdrop.classList.contains('open') || els.photoScanBackdrop.classList.contains('open')) return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
         if (e.key.length !== 1 || /[^\x20-\x7E]/.test(e.key)) return;
 
@@ -5064,25 +5211,16 @@
         els.failScanInput.value += e.key;
         els.failScanInput.dispatchEvent(new Event('input', { bubbles: true }));
       });
-      els.failReasonChips.addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip[data-reason]');
-        if (!chip) return;
-        els.failReasonChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        els.failMemoInput.value = chip.dataset.reason;
-        els.failScanInput.focus();
-      });
+
       els.failBulkAddBtn.addEventListener('click', () => {
         const lines = els.failBulkPaste.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         if (lines.length === 0) { showToast('붙여넣은 내용이 없습니다.', 'error'); return; }
         let added = 0, skipped = 0;
-        const defaultMemo = els.failMemoInput.value.trim() || '재고비우기 실패';
         const blockDup = els.failBlockDup.checked;
 
         lines.reverse().forEach(line => {
           const cols = parseBatchLine(line);
           const code = (cols[0] || '').trim();
-          const memo = (cols[1] || defaultMemo).trim();
           if (!code) return;
           if (blockDup && state.failLogs.some(x => !x.resolved && x.code === code)) {
             skipped++;
@@ -5091,7 +5229,6 @@
           state.failLogs.unshift({
             id: 'fail-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             code,
-            memo,
             resolved: false,
             createdAt: Date.now()
           });
@@ -5124,16 +5261,6 @@
             saveFailLogs();
             renderPreview();
           }
-          return;
-        }
-        const memoInp = e.target.closest('input[data-fail-memo]');
-        if (memoInp) {
-          const entry = state.failLogs.find(x => x.id === memoInp.dataset.failMemo);
-          if (entry) {
-            entry.memo = memoInp.value.trim();
-            saveFailLogs();
-            renderPreview();
-          }
         }
       });
 
@@ -5150,7 +5277,7 @@
           if (!entry) return;
           clearTimeout(singleLookupTimer);
           els.singleCode.value = entry.code;
-          els.singleText.value = entry.memo || '';
+          els.singleText.value = '';
           state.singleTextIsSample = false;
           state.singleProductName = '';
           state.singleProductSource = '';
@@ -5181,21 +5308,20 @@
         if (list.length === 0) { showToast('복사할 기록이 없습니다.', 'error'); return; }
         const title = state.settings.siteTitle.replace(/바코드\s*생성기/g, '').trim() || '대전1';
         const header = `[${title} 토트 재고비우기 실패 목록 - ${formatDateStr(Date.now())}] (총 ${list.length}건)`;
-        const body = list.map((x, i) => `${i + 1}. ${x.code} (${formatTimeStr(x.createdAt).slice(0, 5)})${x.memo ? ' - ' + x.memo : ''}${x.resolved ? ' [해결]' : ''}`).join('\n');
+        const body = list.map((x, i) => `${i + 1}. ${x.code} (${formatTimeStr(x.createdAt).slice(0, 5)})${x.resolved ? ' [해결]' : ''}`).join('\n');
         copyToClipboard(`${header}\n${body}`, `보고용 목록 ${list.length}건 복사됨`);
       });
 
       els.failExportCsvBtn.addEventListener('click', () => {
         const list = getFilteredFailLogs();
         if (list.length === 0) { showToast('내보낼 기록이 없습니다.', 'error'); return; }
-        const rows = [['날짜', '시간', '토트바코드', '상태', '메모']];
+        const rows = [['날짜', '시간', '토트바코드', '상태']];
         list.forEach(x => {
           rows.push([
             formatDateStr(x.createdAt),
             formatTimeStr(x.createdAt),
             `"${String(x.code).replace(/"/g, '""')}"`,
-            x.resolved ? '해결 완료' : '미처리',
-            `"${String(x.memo || '').replace(/"/g, '""')}"`
+            x.resolved ? '해결 완료' : '미처리'
           ]);
         });
         const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
@@ -5208,7 +5334,7 @@
       els.failExportTxtBtn.addEventListener('click', () => {
         const list = getFilteredFailLogs();
         if (list.length === 0) { showToast('내보낼 기록이 없습니다.', 'error'); return; }
-        const txt = list.map(x => `${x.code}${x.memo ? '\t' + x.memo : ''}\t${formatDateStr(x.createdAt)} ${formatTimeStr(x.createdAt)}`).join('\r\n');
+        const txt = list.map(x => `${x.code}\t${formatDateStr(x.createdAt)} ${formatTimeStr(x.createdAt)}`).join('\r\n');
         const url = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8;' }));
         triggerDownload(url, `토트_재고비우기_실패_${formatDateStr(Date.now())}.txt`);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -5219,7 +5345,7 @@
         const list = getFilteredFailLogs();
         if (list.length === 0) { showToast('보낼 기록이 없습니다.', 'error'); return; }
         switchBatchSubMode('unified');
-        els.batchInput.value = list.map(x => (x.memo ? `${x.code}, ${x.memo}` : x.code)).join('\n');
+        els.batchInput.value = list.map(x => x.code).join('\n');
         els.batchSkipHeader.checked = false;
         switchMode('batch');
         showToast(`실패 토트 ${list.length}건을 여러 개 생성 탭으로 보냈습니다.`);
@@ -5241,6 +5367,150 @@
         saveFailLogs();
         renderPreview();
         showToast('실패 토트 기록을 모두 비웠습니다.');
+      });
+
+      // Mode 4: Damage Barcode Generator & Print
+      let damageLookupTimer = null;
+      let damageLookupSeq = 0;
+
+      function setDamageLookupPill(text, mode = 'ok') {
+        if (!els.damageLookupPill) return;
+        if (!text || mode !== 'loading') {
+          els.damageLookupPill.classList.add('hidden');
+          els.damageLookupPill.classList.remove('loading');
+          return;
+        }
+        els.damageLookupPill.textContent = text;
+        els.damageLookupPill.classList.add('loading');
+        els.damageLookupPill.classList.remove('hidden');
+      }
+
+      function onDamageCodeChanged(opts = {}) {
+        clearTimeout(damageLookupTimer);
+        const code = normalizeProductCode(els.damageCode.value);
+        if (!code || matchRule(code)) {
+          state.damageProductName = '';
+          state.damageProductSource = '';
+          setDamageLookupPill('');
+          renderPreview();
+          return;
+        }
+        const known = getKnownProduct(code);
+        if (known) {
+          state.damageProductName = known.name;
+          state.damageProductSource = known.source;
+          setDamageLookupPill('');
+          renderPreview();
+          return;
+        }
+        state.damageProductName = '';
+        state.damageProductSource = '';
+        setDamageLookupPill('');
+        renderPreview();
+
+        if (!isNumericProductBarcode(code) || window.location.protocol === 'file:') return;
+        const reqSeq = ++damageLookupSeq;
+        damageLookupTimer = setTimeout(async () => {
+          setDamageLookupPill('상품명 조회 중...', 'loading');
+          const res = await lookupProductByCode(code);
+          if (reqSeq !== damageLookupSeq || normalizeProductCode(els.damageCode.value) !== code) return;
+          setDamageLookupPill('');
+          if (res.found) {
+            state.damageProductName = res.name;
+            state.damageProductSource = res.source;
+          } else {
+            state.damageProductName = '';
+            state.damageProductSource = '';
+          }
+          renderPreview();
+        }, opts.immediate ? 0 : 380);
+      }
+
+      const damageScannerHook = attachSingleScannerAutoReplace(els.damageCode, {
+        onScanned: () => onDamageCodeChanged({ immediate: true }),
+        recordRecent: false
+      });
+
+      els.damageCode.addEventListener('input', () => onDamageCodeChanged());
+      els.damageCodeClear.addEventListener('click', () => {
+        clearTimeout(damageLookupTimer);
+        damageLookupSeq++;
+        els.damageCode.value = '';
+        state.damageProductName = '';
+        state.damageProductSource = '';
+        setDamageLookupPill('');
+        damageScannerHook.syncValue();
+        renderPreview();
+        els.damageCode.focus();
+      });
+
+      els.damageLookupBtn.addEventListener('click', async () => {
+        const code = normalizeProductCode(els.damageCode.value);
+        if (!code) { showToast('먼저 파손 바코드 번호를 입력해 주세요.', 'error'); els.damageCode.focus(); return; }
+        setDamageLookupPill('상품명 조회 중...', 'loading');
+        const res = await lookupProductByCode(code, { bypassCache: true });
+        setDamageLookupPill('');
+        if (res.found) {
+          state.damageProductName = res.name;
+          state.damageProductSource = res.source;
+          renderPreview();
+          showToast(`상품명 적용 완료: ${res.name}`);
+        } else {
+          state.damageProductName = '';
+          state.damageProductSource = '';
+          renderPreview();
+          showToast('등록된 상품명이 없습니다. 바코드와 파손 사유로 바로 출력할 수 있습니다.', 'warn');
+        }
+      });
+
+      els.damageReasonGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.damage-reason-btn[data-damage-reason]');
+        if (!btn) return;
+        state.damageReason = btn.dataset.damageReason;
+        els.damageReasonGroup.querySelectorAll('.damage-reason-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-checked', String(active));
+        });
+        renderPreview();
+      });
+
+      els.damageCopies.addEventListener('input', renderPreview);
+      els.damageCopiesDec.addEventListener('click', () => {
+        els.damageCopies.value = String(clamp((parseInt(els.damageCopies.value, 10) || 1) - 1, 1, 50));
+        renderPreview();
+      });
+      els.damageCopiesInc.addEventListener('click', () => {
+        els.damageCopies.value = String(clamp((parseInt(els.damageCopies.value, 10) || 1) + 1, 1, 50));
+        renderPreview();
+      });
+
+      els.damageGenerateBtn.addEventListener('click', () => {
+        const code = normalizeProductCode(els.damageCode.value);
+        if (!code) {
+          showToast('파손 바코드 번호를 먼저 입력하거나 스캔해 주세요.', 'error');
+          els.damageCode.focus();
+          return;
+        }
+        onDamageCodeChanged({ immediate: true });
+        renderPreview();
+        if (state.errors.length === 0 && state.items.length > 0) {
+          showToast(`파손 바코드 생성 완료 (${state.damageReason})`);
+          if (window.innerWidth <= 960 && els.previewStage) {
+            els.previewStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+
+      els.damagePrintBtn.addEventListener('click', () => {
+        const code = normalizeProductCode(els.damageCode.value);
+        if (!code) {
+          showToast('출력할 파손 바코드 번호를 먼저 입력해 주세요.', 'error');
+          els.damageCode.focus();
+          return;
+        }
+        renderPreview();
+        doPrint();
       });
 
       // Style controls
@@ -6451,7 +6721,8 @@
         img.src = url;
       }
 
-      function openPhotoScanModal() {
+      function openPhotoScanModal(targetMode = 'single') {
+        photoScanState.returnMode = typeof targetMode === 'string' ? targetMode : 'single';
         syncAdminUI();
         els.photoScanBackdrop.classList.add('open');
       }
@@ -6708,9 +6979,10 @@
           if (res.ok) showToast('공용 상품 사전을 모두 비웠습니다.');
         });
 
-        // Single & Batch quick triggers
-        els.singlePhotoScanBtn.addEventListener('click', openPhotoScanModal);
-        els.batchPhotoScanBtn.addEventListener('click', openPhotoScanModal);
+        // Single, Batch & Damage quick triggers
+        els.singlePhotoScanBtn.addEventListener('click', () => openPhotoScanModal('single'));
+        els.batchPhotoScanBtn.addEventListener('click', () => openPhotoScanModal('batch'));
+        els.damagePhotoScanBtn.addEventListener('click', () => openPhotoScanModal('damage'));
         els.singleLookupBtn.addEventListener('click', handleManualSingleLookup);
         els.singleAdminRegBtn.addEventListener('click', () => {
           const code = normalizeProductCode(els.singleCode.value);
@@ -6876,10 +7148,29 @@
           }
         });
 
-        // Apply to Single Mode: NEVER touches #single-text (extra text stays independent!)
+        // Apply to Single or Damage Mode (NEVER touches #single-text!)
         els.photoApplySingleBtn.addEventListener('click', () => {
           const code = normalizeProductCode(els.photoCodeInput.value);
           if (!code) { showToast('바코드 번호를 입력해 주세요.', 'error'); return; }
+          const known = getKnownProduct(code);
+          const resolvedName = (known && known.name) || photoScanState.productName || '';
+          const resolvedSource = (known && known.source) || photoScanState.productSource || '';
+
+          if (photoScanState.returnMode === 'damage') {
+            clearTimeout(damageLookupTimer);
+            damageLookupSeq++;
+            switchMode('damage');
+            els.damageCode.value = code;
+            state.damageProductName = resolvedName;
+            state.damageProductSource = resolvedSource;
+            setDamageLookupPill('');
+            damageScannerHook.syncValue();
+            renderPreview();
+            closePhotoScanModal();
+            showToast(resolvedName ? `파손 바코드(${resolvedName} · ${state.damageReason}) 적용 완료` : `파손 바코드(${code}) 적용 완료`);
+            return;
+          }
+
           clearTimeout(singleLookupTimer);
           singleLookupSeq++;
           switchMode('single');
@@ -6888,12 +7179,9 @@
             state.singleTextIsSample = false;
           }
           els.singleCode.value = code;
-          const known = getKnownProduct(code);
-          const resolvedName = (known && known.name) || photoScanState.productName || '';
-          const resolvedSource = (known && known.source) || photoScanState.productSource || '';
           state.singleProductName = resolvedName;
           state.singleProductSource = resolvedSource;
-          setSingleLookupPill(resolvedName ? `${resolvedSource || '자동 조회'} 적용됨` : '');
+          setSingleLookupPill('');
           singleScannerHook.syncValue();
           renderPreview();
           closePhotoScanModal();
