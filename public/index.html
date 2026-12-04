@@ -2134,15 +2134,16 @@
     }
 
     /* ================= PRINT MEDIA: ZERO BLANK 2ND SHEET GUARANTEE =================
-     * Why old waybill sites printed 2 pages for 1 label:
-     *   1) visibility:hidden left UI height in layout flow (spilling onto page 2)
-     *   2) fixed mm height (e.g. 148mm) exceeded thermal driver printable height by 0.5-3mm
+     * Why mobile (Android Print Spooler / iOS) & thermal drivers printed a blank 2nd page:
+     *   1) Fixed 97vh height in @media print exceeded actual printable height on Android/iOS
+     *      and printers with default margins/headers (spilling empty bottom space to page 2)
+     *   2) Fixed height + overflow:hidden triggers phantom blank page in mobile print engines
      * Fix:
-     *   - display:none on ALL non-print UI
-     *   - font-size:0 / line-height:0 on print wrapper to eliminate phantom text-node line breaks
-     *   - Each print-sheet uses 97vh (safely inside ACTUAL printer printable height!)
-     *     so 1 label ALWAYS fits on 1 physical waybill sheet, never 2!
-     *   - break-after:page ONLY on :not(:last-child)
+     *   - display:none on ALL non-print UI (including any body sibling outside #workspace)
+     *   - height:auto / min-height:0 / overflow:visible on html, body, wrappers, and .print-sheet
+     *   - NO vh height on .print-sheet: sheet wraps tightly around the barcode (~50-110mm)
+     *     so 1 label can NEVER overflow onto a blank 2nd page on A4, mobile, or thermal!
+     *   - break-after:page ONLY on .sheet-wrapper:not(:last-child) for clean multi-copy sheets
      * ============================================================================== */
     @media print {
       html, body {
@@ -2151,11 +2152,14 @@
         background: #ffffff !important;
         width: 100% !important;
         height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
         overflow: visible !important;
         font-size: 0 !important;
         line-height: 0 !important;
       }
 
+      body > *:not(#workspace),
       #app-header,
       #control-panel,
       #preview-toolbar,
@@ -2199,6 +2203,7 @@
         display: block !important;
         width: 100% !important;
         height: auto !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         gap: 0 !important;
@@ -2217,16 +2222,17 @@
       }
 
       .print-sheet {
-        display: grid !important;
+        display: block !important;
         width: 100% !important;
-        height: 97vh !important;
-        max-height: 97vh !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
         transform: none !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
         margin: 0 !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         font-size: 14px !important;
         line-height: 1.4 !important;
         box-sizing: border-box !important;
@@ -2246,7 +2252,7 @@
       </div>
       <div class="brand-text">
         <h1 id="site-title-heading">대전1 바코드 생성기</h1>
-        <span class="version-tag">v3.6</span>
+        <span class="version-tag">v3.6.1</span>
       </div>
     </div>
 
@@ -3963,42 +3969,54 @@
                 margin: 0;
               }
               .print-sheet.auto-fit-print {
+                display: block !important;
                 width: 100% !important;
-                height: 97vh !important;
-                max-width: 100vw !important;
-                max-height: 97vh !important;
-                padding: 3.5vh 4vw !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 6% 4% 3% 4% !important;
+                overflow: visible !important;
               }
               .print-sheet.auto-fit-print .label-cell {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
                 padding: 0 !important;
+                overflow: visible !important;
               }
               .print-sheet.auto-fit-print .label-inner {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
                 width: 100% !important;
-                height: 100% !important;
-                gap: min(2.8vh, 10px) !important;
+                height: auto !important;
+                max-height: none !important;
+                gap: 8px !important;
               }
               .print-sheet.auto-fit-print .barcode-svg-wrap {
                 width: 100% !important;
-                flex: 0 1 auto !important;
+                flex: 0 0 auto !important;
               }
               .print-sheet.auto-fit-print .barcode-svg {
-                width: 92vw !important;
-                max-width: 92vw !important;
-                max-height: 58vh !important;
+                width: 92% !important;
+                max-width: 92% !important;
+                max-height: min(50vh, 85mm) !important;
                 height: auto !important;
               }
               .print-sheet.auto-fit-print .label-badge {
-                font-size: clamp(11px, min(6.2vw, 6.2vh), 34px) !important;
+                font-size: clamp(13px, 5.2vw, 30px) !important;
               }
               .print-sheet.auto-fit-print .label-badge.style-box {
-                border-width: clamp(2px, 0.7vw, 3.5px) !important;
-                padding: clamp(2px, 1vh, 6px) clamp(8px, 4vw, 18px) !important;
+                border-width: clamp(2px, 0.65vw, 3.5px) !important;
+                padding: clamp(3px, 1vw, 7px) clamp(10px, 3.8vw, 18px) !important;
               }
               .print-sheet.auto-fit-print .label-badge.style-solid {
-                padding: clamp(3px, 1vh, 7px) clamp(8px, 4vw, 18px) !important;
+                padding: clamp(4px, 1vw, 8px) clamp(10px, 3.8vw, 18px) !important;
               }
               .print-sheet.auto-fit-print .label-extra-text {
-                font-size: clamp(11px, min(5.2vw, 5.2vh), 28px) !important;
+                font-size: clamp(12px, 4.4vw, 24px) !important;
               }
             }
           `;
