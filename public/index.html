@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="물류센터 현장 업무에 최적화된 바코드 생성기 & 토트 재고비우기 실패 기록장. 운송장 프린터 자동 인식 1장 인쇄, 단일·여러개(상품/토트 혼합) 생성, 고해상도 PNG 저장을 지원합니다." />
   <title>대전1 바코드 생성기</title>
-  <link rel="canonical" href="http://dogd485.dothome.co.kr/" />
+  <link rel="canonical" href="https://coupang-barcode.link/" />
   <style id="dynamic-print-style">
     @media print {
       @page {
@@ -5792,7 +5792,7 @@
 
         copyUrlBtn.addEventListener('click', () => {
           const siteUrl = window.location.protocol === 'file:'
-            ? 'http://dogd485.dothome.co.kr/'
+            ? 'https://coupang-barcode.link/'
             : `${window.location.origin}/`;
           copyToClipboard(siteUrl, `사이트 주소(${siteUrl})가 복사되었습니다.`);
         });
@@ -6251,7 +6251,7 @@
         if (state.apiStatus.offline) {
           els.apiStatusBadge.className = 'api-badge';
           els.apiStatusBadge.textContent = '로컬 모드';
-          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 서버 API가 비활성화됩니다. <code>dogd485.dothome.co.kr</code> 배포 주소에서 식약처 API 및 공용 상품 사전이 동작합니다.';
+          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 서버 API가 비활성화됩니다. <code>coupang-barcode.link</code> 배포 주소에서 식약처 API 및 공용 상품 사전이 동작합니다.';
           return;
         }
         if (state.apiStatus.foodApiConfigured) {
