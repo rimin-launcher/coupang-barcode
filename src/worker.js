@@ -645,6 +645,17 @@ export default {
       return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
     }
 
+    if (url.pathname === '/api/dict/delete') {
+      if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
+      let body = null;
+      try { body = await request.json(); } catch {}
+      const code = body && typeof body.code === 'string' ? body.code : (url.searchParams.get('code') || '');
+      const delUrl = new URL(request.url);
+      delUrl.searchParams.set('code', code);
+      const delReq = new Request(delUrl.toString(), { method: 'DELETE', headers: request.headers });
+      return handleDeleteDict(delReq, env);
+    }
+
     if (url.pathname === '/api/lookup') {
       if (request.method !== 'GET') return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405);
       return handleLookup(request, env, ctx);

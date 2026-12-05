@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="물류센터 현장 업무에 최적화된 바코드 생성기 & 토트 재고비우기 실패 기록장. 운송장 프린터 자동 인식 1장 인쇄, 단일·여러개(상품/토트 혼합) 생성, 고해상도 PNG 저장을 지원합니다." />
   <title>대전1 바코드 생성기</title>
-  <link rel="canonical" href="https://coupang-barcode.link/" />
+  <link rel="canonical" href="http://dogd485.dothome.co.kr/" />
   <style id="dynamic-print-style">
     @media print {
       @page {
@@ -2252,7 +2252,7 @@
       </div>
       <div class="brand-text">
         <h1 id="site-title-heading">대전1 바코드 생성기</h1>
-        <span class="version-tag">v3.6.1</span>
+        <span class="version-tag">v3.7</span>
       </div>
     </div>
 
@@ -2876,10 +2876,10 @@
           <details class="api-guide-details" id="api-guide-details">
             <summary>식약처 무료 API 인증키 연결 방법 보기</summary>
             <div class="api-guide-body">
-              <ol>
+              <ol id="api-guide-list">
                 <li><strong>식품안전나라 OpenAPI</strong>(foodsafetykorea.go.kr)에서 무료 인증키를 발급받습니다. (서비스: <code>C005</code> 바코드연계제품정보)</li>
-                <li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong>로 이동합니다.</li>
-                <li>변수 이름에 <code>FOOD_API_KEY</code>, 값에 발급받은 인증키를 넣고 저장하면 즉시 활성화됩니다.</li>
+                <li>닷홈 FTP의 <code>/html/config.php</code> 파일을 열어 <code>FOOD_API_KEY</code> 항목에 발급받은 인증키를 입력하고 저장합니다.</li>
+                <li>새로고침하면 식약처 국내 식품 바코드 자동 조회가 즉시 활성화됩니다.</li>
               </ol>
             </div>
           </details>
@@ -2902,9 +2902,9 @@
             <details class="api-guide-details hidden" id="admin-setup-guide">
               <summary>관리자 비밀번호(ADMIN_PASSWORD) 설정 방법</summary>
               <div class="api-guide-body">
-                <ol>
-                  <li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong></li>
-                  <li>Type: <code>Secret</code>, Variable name: <code>ADMIN_PASSWORD</code>, Value: 원하는 관리자 비밀번호 입력 후 <strong>Save</strong></li>
+                <ol id="admin-setup-guide-list">
+                  <li>닷홈 FTP의 <code>/html/config.php</code> 파일을 메모장 등으로 엽니다.</li>
+                  <li><code>ADMIN_PASSWORD</code> 항목에 원하는 관리자 비밀번호를 입력하고 저장·업로드하면 즉시 활성화됩니다.</li>
                 </ol>
               </div>
             </details>
@@ -4630,11 +4630,20 @@
 
       async function copyToClipboard(text, msg) {
         try {
-          await navigator.clipboard.writeText(text);
-          showToast(msg || `복사됨: ${text}`);
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            showToast(msg || `복사됨: ${text}`);
+            return;
+          }
+          throw new Error('no-clipboard');
         } catch {
           const ta = document.createElement('textarea');
           ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
           document.body.appendChild(ta);
           ta.select();
           document.execCommand('copy');
@@ -5718,12 +5727,13 @@
         const doneBtn = $('bm-done-btn');
         if (!card) return;
 
-        // Detect redirect from old dogd485.dothome.co.kr and clean URL bar so bookmark saves clean root URL
-        let fromDothome = false;
+        // Detect redirect from previous address and clean URL bar so bookmark saves clean root URL
+        let fromRedirect = false;
         try {
           const url = new URL(window.location.href);
-          if (url.searchParams.get('from') === 'dothome') {
-            fromDothome = true;
+          const fromParam = url.searchParams.get('from');
+          if (fromParam === 'dothome' || fromParam === 'coupang') {
+            fromRedirect = true;
             url.searchParams.delete('from');
             window.history.replaceState(null, '', url.pathname + url.search + url.hash);
           }
@@ -5735,7 +5745,7 @@
           return;
         }
 
-        if (fromDothome && migratedTag) {
+        if (fromRedirect && migratedTag) {
           migratedTag.classList.remove('hidden');
         }
 
@@ -5781,7 +5791,10 @@
         });
 
         copyUrlBtn.addEventListener('click', () => {
-          copyToClipboard('https://coupang-barcode.link/', '새 주소(https://coupang-barcode.link)가 복사되었습니다.');
+          const siteUrl = window.location.protocol === 'file:'
+            ? 'http://dogd485.dothome.co.kr/'
+            : `${window.location.origin}/`;
+          copyToClipboard(siteUrl, `사이트 주소(${siteUrl})가 복사되었습니다.`);
         });
 
         doneBtn.addEventListener('click', () => {
@@ -6014,13 +6027,40 @@
         els.dictList.appendChild(frag);
       }
 
+      let usePhpApi = /(^|\.)dothome\.co\.kr$/i.test(window.location.hostname);
+
+      function buildApiUrl(route, query = '', forcePhp = usePhpApi) {
+        if (forcePhp) {
+          return `api.php?route=${encodeURIComponent(route)}${query ? '&' + query : ''}`;
+        }
+        return `/api/${route}${query ? '?' + query : ''}`;
+      }
+
+      async function apiFetch(route, query = '', init = {}) {
+        const opts = {
+          credentials: 'same-origin',
+          ...init,
+          headers: { Accept: 'application/json', ...(init.headers || {}) }
+        };
+        const res = await fetch(buildApiUrl(route, query, usePhpApi), opts);
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!usePhpApi && (res.status === 404 || res.status === 405 || !ct.includes('application/json'))) {
+          try {
+            const phpRes = await fetch(buildApiUrl(route, query, true), opts);
+            const phpCt = (phpRes.headers.get('content-type') || '').toLowerCase();
+            if (phpRes.ok || phpCt.includes('application/json')) {
+              usePhpApi = true;
+              return phpRes;
+            }
+          } catch {}
+        }
+        return res;
+      }
+
       async function fetchSharedDict() {
         if (window.location.protocol === 'file:') return;
         try {
-          const res = await fetch('/api/dict', {
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
-          });
+          const res = await apiFetch('dict');
           if (!res.ok) return;
           const data = await res.json();
           if (data && data.ok && data.items && typeof data.items === 'object') {
@@ -6053,10 +6093,9 @@
           return { ok: false };
         }
         try {
-          const res = await fetch('/api/dict', {
+          const res = await apiFetch('dict', '', {
             method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
           const data = await res.json().catch(() => ({}));
@@ -6095,10 +6134,10 @@
           return { ok: false };
         }
         try {
-          const res = await fetch(`/api/dict?code=${encodeURIComponent(code)}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
+          const res = await apiFetch('dict/delete', '', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
           });
           const data = await res.json().catch(() => ({}));
           if (res.status === 401) {
@@ -6151,6 +6190,7 @@
             adminConfigured: false,
             kvConfigured: false,
             isAdmin: false,
+            backend: '',
             offline: true
           };
           updateApiStatusUI();
@@ -6158,10 +6198,7 @@
           return;
         }
         try {
-          const res = await fetch('/api/status', {
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
-          });
+          const res = await apiFetch('status');
           if (!res.ok) throw new Error('status');
           const data = await res.json();
           state.apiStatus = {
@@ -6170,6 +6207,7 @@
             adminConfigured: !!data.adminConfigured,
             kvConfigured: !!data.kvConfigured,
             isAdmin: !!data.isAdmin,
+            backend: data.backend || (usePhpApi ? 'dothome-php' : 'cloudflare'),
             offline: false
           };
         } catch {
@@ -6179,6 +6217,7 @@
             adminConfigured: false,
             kvConfigured: false,
             isAdmin: false,
+            backend: '',
             offline: true
           };
         }
@@ -6188,10 +6227,31 @@
 
       function updateApiStatusUI() {
         if (!els.apiStatusBadge || !els.apiStatusDesc) return;
+        const isDothomeBackend = state.apiStatus.backend === 'dothome-php' || usePhpApi || /(^|\.)dothome\.co\.kr$/i.test(window.location.hostname);
+
+        const apiGuideList = $('api-guide-list');
+        const adminGuideList = $('admin-setup-guide-list');
+        if (apiGuideList) {
+          apiGuideList.innerHTML = isDothomeBackend
+            ? `<li><strong>식품안전나라 OpenAPI</strong>(foodsafetykorea.go.kr)에서 무료 인증키를 발급받습니다. (서비스: <code>C005</code> 바코드연계제품정보)</li>
+               <li>닷홈 FTP의 <code>/html/config.php</code> 파일에서 <code>FOOD_API_KEY</code> 항목에 인증키를 넣고 저장합니다.</li>
+               <li>새로고침하면 식약처 국내 식품 DB 자동 조회가 즉시 활성화됩니다.</li>`
+            : `<li><strong>식품안전나라 OpenAPI</strong>(foodsafetykorea.go.kr)에서 무료 인증키를 발급받습니다. (서비스: <code>C005</code> 바코드연계제품정보)</li>
+               <li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong>로 이동합니다.</li>
+               <li>변수 이름에 <code>FOOD_API_KEY</code>, 값에 발급받은 인증키를 넣고 저장하면 즉시 활성화됩니다.</li>`;
+        }
+        if (adminGuideList) {
+          adminGuideList.innerHTML = isDothomeBackend
+            ? `<li>닷홈 FTP의 <code>/html/config.php</code> 파일을 메모장 등으로 엽니다.</li>
+               <li><code>ADMIN_PASSWORD</code> 항목에 원하는 관리자 비밀번호를 입력하고 저장·업로드하면 즉시 활성화됩니다.</li>`
+            : `<li>Cloudflare 대시보드 → <strong>coupang-barcode → Settings → Variables and Secrets → + Add</strong></li>
+               <li>Type: <code>Secret</code>, Variable name: <code>ADMIN_PASSWORD</code>, Value: 원하는 관리자 비밀번호 입력 후 <strong>Save</strong></li>`;
+        }
+
         if (state.apiStatus.offline) {
           els.apiStatusBadge.className = 'api-badge';
           els.apiStatusBadge.textContent = '로컬 모드';
-          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 서버 API가 비활성화됩니다. <code>coupang-barcode.link</code> 배포 주소에서 식약처 API 및 공용 상품 사전이 동작합니다.';
+          els.apiStatusDesc.innerHTML = '로컬 파일 실행 중에는 서버 API가 비활성화됩니다. <code>dogd485.dothome.co.kr</code> 배포 주소에서 식약처 API 및 공용 상품 사전이 동작합니다.';
           return;
         }
         if (state.apiStatus.foodApiConfigured) {
@@ -6202,12 +6262,36 @@
         } else {
           els.apiStatusBadge.className = 'api-badge partial';
           els.apiStatusBadge.textContent = '식약처 키 미설정 · OpenFoodFacts 활성';
-          els.apiStatusDesc.innerHTML = '현재 <strong>공용 상품 사전 + OpenFoodFacts</strong>가 동작 중입니다. Cloudflare에 <code>FOOD_API_KEY</code>를 넣으면 <strong>식약처 국내 식품 DB</strong>까지 자동 조회됩니다.';
+          const whereText = isDothomeBackend ? '닷홈 <code>config.php</code>에' : 'Cloudflare에';
+          els.apiStatusDesc.innerHTML = `현재 <strong>공용 상품 사전 + OpenFoodFacts</strong>가 동작 중입니다. ${whereText} <code>FOOD_API_KEY</code>를 넣으면 <strong>식약처 국내 식품 DB</strong>까지 자동 조회됩니다.`;
           if (els.apiGuideDetails) els.apiGuideDetails.classList.remove('hidden');
         }
       }
 
       const apiLookupMemoryCache = new Map();
+
+      async function lookupOpenFoodFactsDirect(code) {
+        try {
+          const controller = new AbortController();
+          const t = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name_ko,product_name,brands,quantity`, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+          });
+          clearTimeout(t);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || data.status !== 1 || !data.product) return null;
+          const p = data.product;
+          let name = String(p.product_name_ko || p.product_name || '').replace(/\s+/g, ' ').trim();
+          if (!name) return null;
+          const qty = String(p.quantity || '').replace(/\s+/g, ' ').trim();
+          if (qty && !name.toLowerCase().includes(qty.toLowerCase())) name = `${name} ${qty}`;
+          return { name, brand: String(p.brands || '').trim(), source: 'OpenFoodFacts' };
+        } catch {
+          return null;
+        }
+      }
 
       async function lookupProductByCode(rawCode, opts = {}) {
         const code = normalizeProductCode(rawCode);
@@ -6232,10 +6316,7 @@
         }
 
         try {
-          const res = await fetch(`/api/lookup?code=${encodeURIComponent(queryCode)}`, {
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
-          });
+          const res = await apiFetch('lookup', `code=${encodeURIComponent(queryCode)}`);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (data && typeof data.foodApiConfigured === 'boolean') {
@@ -6261,6 +6342,25 @@
             }
             return out;
           }
+
+          // Fallback to browser-side OpenFoodFacts if host outbound firewall blocked external APIs
+          if (data && data.outboundBlocked && isNumericProductBarcode(queryCode)) {
+            const offDirect = await lookupOpenFoodFactsDirect(queryCode);
+            if (offDirect && offDirect.name) {
+              const out = {
+                found: true,
+                code: queryCode,
+                name: offDirect.name,
+                brand: offDirect.brand,
+                source: offDirect.source,
+                foodApiConfigured: !!data.foodApiConfigured
+              };
+              apiLookupMemoryCache.set(queryCode, out);
+              cacheExternalLookup(queryCode, out.name, out.source);
+              return out;
+            }
+          }
+
           const miss = {
             found: false,
             code: queryCode,
@@ -6751,8 +6851,7 @@
 
       function initProductDictionaryAndScanner() {
         updateDictCountBadge();
-        checkLookupApiStatus();
-        fetchSharedDict();
+        checkLookupApiStatus().then(() => fetchSharedDict());
 
         // Header & Drawer open/close
         els.openDictBtn.addEventListener('click', () => openDictDrawer());
@@ -6767,10 +6866,9 @@
           els.adminLoginBtn.disabled = true;
           els.adminLoginBtn.textContent = '확인 중...';
           try {
-            const res = await fetch('/api/admin/login', {
+            const res = await apiFetch('admin/login', '', {
               method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ password })
             });
             const data = await res.json().catch(() => ({}));
@@ -6795,7 +6893,7 @@
 
         els.adminLogoutBtn.addEventListener('click', async () => {
           try {
-            await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+            await apiFetch('admin/logout', '', { method: 'POST' });
           } catch {}
           state.apiStatus.isAdmin = false;
           resetDictForm();

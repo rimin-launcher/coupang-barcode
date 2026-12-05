@@ -1,0 +1,28 @@
+# 대전1 바코드 생성기 (dogd485.dothome.co.kr) Apache 설정
+Options -Indexes
+
+# 1) 설정 파일 및 데이터 폴더 직접 접근 차단
+<Files "config.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^data/ - [F,L]
+
+  # 2) /api/* 요청을 api.php로 내부 라우팅
+  RewriteRule ^api/(.+)$ api.php?route=$1 [QSA,L]
+</IfModule>
+
+# 3) 업데이트 즉시 반영을 위해 HTML/API 캐시 방지
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
