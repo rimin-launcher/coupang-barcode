@@ -155,6 +155,38 @@
       border: 1px solid var(--success-border);
     }
 
+    #js-blocked-banner {
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 14px 16px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 12px;
+      color: #7f1d1d;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: keep-all;
+      opacity: 0;
+      animation: jsWarnReveal 0.01s linear 0.35s forwards;
+    }
+
+    #js-blocked-banner strong {
+      color: #991b1b;
+    }
+
+    #js-blocked-banner ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    #js-blocked-banner li {
+      margin: 3px 0;
+    }
+
+    @keyframes jsWarnReveal {
+      to { opacity: 1; }
+    }
+
     .mode-tabs {
       display: inline-flex;
       align-items: center;
@@ -2173,6 +2205,7 @@
       #dict-backdrop,
       #photo-scan-backdrop,
       #bookmark-prompt,
+      #js-blocked-banner,
       #toast-container,
       #fail-log-board,
       .sheet-meta,
@@ -2319,6 +2352,17 @@
       </button>
     </div>
   </header>
+
+  <div id="js-blocked-banner" role="alert">
+    <strong>⚠️ 바코드가 안 뜨고 버튼이 안 눌리나요?</strong>
+    <div>현재 <strong>HTML 뷰어 / 파일 미리보기</strong> 등 자바스크립트(JS)가 차단된 화면으로 열려 있습니다.</div>
+    <ul>
+      <li><strong>안드로이드(갤럭시):</strong> <em>내 파일</em>에서 바로 누르면 <strong>HTML 뷰어</strong>로 열려 버튼이 동작하지 않습니다. 파일을 길게 눌러 <strong>연결 프로그램 → 삼성 인터넷 또는 Chrome</strong>으로 열어주세요.</li>
+      <li><strong>PC(윈도우):</strong> ZIP 압축을 <strong>먼저 모두 푼 뒤</strong>, 파일을 우클릭 → <strong>연결 프로그램 → Chrome 또는 Microsoft Edge</strong>로 열어주세요.</li>
+      <li><strong>아이폰(iOS):</strong> 기본 <em>파일</em> 앱 미리보기에서는 오프라인 HTML 스크립트 실행이 제한됩니다.</li>
+    </ul>
+    <div id="js-boot-error-detail" style="margin-top:6px;font-family:var(--font-mono);font-size:11.5px;"></div>
+  </div>
 
   <!-- ================= Main Studio Workspace ================= -->
   <main id="workspace">
@@ -3218,6 +3262,9 @@
       function escapeXml(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
 
       /* =========================================================================
        * 3. Paper Presets & Persistent State (Settings + Recent + Fail Log)
@@ -3371,7 +3418,7 @@
       function saveOfflineDict(dictObj) {
         try {
           localStorage.setItem(OFFLINE_DICT_KEY, JSON.stringify(dictObj || {}));
-        } catch {}
+        } catch (_e) {}
       }
 
       function loadOfflineDict() {
@@ -3386,7 +3433,7 @@
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             return parsed;
           }
-        } catch {}
+        } catch (_e) {}
         return cloneEmbeddedOfflineDict();
       }
       const MM_TO_PX = 96 / 25.4;
@@ -3433,24 +3480,24 @@
       function loadSettings() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_SETTINGS);
+          if (!raw) return deepClone(DEFAULT_SETTINGS);
           const parsed = JSON.parse(raw);
           return {
             siteTitle: typeof parsed.siteTitle === 'string' && parsed.siteTitle.trim() ? parsed.siteTitle.trim() : DEFAULT_SETTINGS.siteTitle,
-            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules),
+            rules: Array.isArray(parsed.rules) ? parsed.rules : deepClone(DEFAULT_SETTINGS.rules),
             paperPreset: 'auto-printer',
             showProductBadge: !!parsed.showProductBadge,
             useProductDict: parsed.useProductDict !== undefined ? !!parsed.useProductDict : true,
             autoEnterScan: parsed.autoEnterScan !== undefined ? !!parsed.autoEnterScan : true,
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) }
           };
-        } catch {
-          return structuredClone(DEFAULT_SETTINGS);
+        } catch (_e) {
+          return deepClone(DEFAULT_SETTINGS);
         }
       }
 
       function saveSettings() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings)); } catch {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings)); } catch (_e) {}
       }
 
       function loadRecent() {
@@ -3458,7 +3505,7 @@
           const raw = localStorage.getItem(RECENT_KEY);
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr) ? arr.slice(0, 6) : [];
-        } catch { return []; }
+        } catch (_e) { return []; }
       }
 
       function saveRecent(code, text) {
@@ -3466,7 +3513,7 @@
         const clean = state.recent.filter(r => !(r.code === code && r.text === text));
         clean.unshift({ code, text });
         state.recent = clean.slice(0, 6);
-        try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch {}
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch (_e) {}
         renderRecentChips();
       }
 
@@ -3475,11 +3522,11 @@
           const raw = localStorage.getItem(FAIL_LOG_KEY);
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr) ? arr : [];
-        } catch { return []; }
+        } catch (_e) { return []; }
       }
 
       function saveFailLogs() {
-        try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch {}
+        try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch (_e) {}
       }
 
       function loadApiCache() {
@@ -3487,11 +3534,11 @@
           const raw = localStorage.getItem(LOOKUP_CACHE_KEY);
           const obj = raw ? JSON.parse(raw) : {};
           return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
-        } catch { return {}; }
+        } catch (_e) { return {}; }
       }
 
       function saveApiCache() {
-        try { localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(state.apiCache)); } catch {}
+        try { localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(state.apiCache)); } catch (_e) {}
       }
 
       function formatDateStr(ts) {
@@ -4777,7 +4824,7 @@
             return;
           }
           throw new Error('no-clipboard');
-        } catch {
+        } catch (_e) {
           const ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
@@ -4976,7 +5023,7 @@
           const buf = await file.arrayBuffer();
           let text;
           try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
-          catch { text = new TextDecoder('euc-kr').decode(buf); }
+          catch (_e) { text = new TextDecoder('euc-kr').decode(buf); }
           text = text.replace(/^\uFEFF/, '').trim();
           if (!text) { showToast('파일에 내용이 없습니다.', 'error'); return; }
           els.batchInput.value = text;
@@ -4988,7 +5035,7 @@
           }
           renderPreview();
           showToast(`"${file.name}" 불러오기 완료 (${state.items.length}개)`);
-        } catch {
+        } catch (_e) {
           showToast('파일을 읽는 중 오류가 발생했습니다.', 'error');
         }
       }
@@ -5211,7 +5258,7 @@
         onSingleCodeChanged({ immediate: true });
         renderPreview();
       });
-      els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecentChips(); });
+      els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch (_e) {} renderRecentChips(); });
 
       // Batch mode
       els.batchSubmodeSeg.addEventListener('click', (e) => {
@@ -5696,7 +5743,7 @@
       });
       els.optShowValue.addEventListener('change', () => { state.settings.style.showValue = els.optShowValue.checked; saveSettings(); renderPreview(); });
       els.optEncoding.addEventListener('change', () => { state.settings.style.encoding = els.optEncoding.value; saveSettings(); renderPreview(); });
-      els.resetStyleBtn.addEventListener('click', () => { state.settings.style = structuredClone(DEFAULT_SETTINGS.style); saveSettings(); syncSettingsToUI(); renderPreview(); showToast('바코드 크기를 기본값으로 초기화했습니다.'); });
+      els.resetStyleBtn.addEventListener('click', () => { state.settings.style = deepClone(DEFAULT_SETTINGS.style); saveSettings(); syncSettingsToUI(); renderPreview(); showToast('바코드 크기를 기본값으로 초기화했습니다.'); });
 
       // Zoom
       function updateZoomBtns() {
@@ -5820,23 +5867,23 @@
           const parsed = JSON.parse(await file.text());
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
           state.settings = {
-            ...structuredClone(DEFAULT_SETTINGS),
+            ...deepClone(DEFAULT_SETTINGS),
             ...parsed,
             paperPreset: 'auto-printer',
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) },
-            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules)
+            rules: Array.isArray(parsed.rules) ? parsed.rules : deepClone(DEFAULT_SETTINGS.rules)
           };
           saveSettings();
           syncSettingsToUI();
           renderPreview();
           showToast('설정을 불러왔습니다.');
-        } catch {
+        } catch (_e) {
           showToast('올바른 설정 JSON 파일이 아닙니다.', 'error');
         }
         e.target.value = '';
       });
       els.resetAllSettingsBtn.addEventListener('click', () => {
-        state.settings = structuredClone(DEFAULT_SETTINGS);
+        state.settings = deepClone(DEFAULT_SETTINGS);
         resetRuleForm();
         saveSettings();
         syncSettingsToUI();
@@ -6451,7 +6498,7 @@
           if (Array.isArray(res) && res.length > 0 && res[0].rawValue) {
             return String(res[0].rawValue).trim();
           }
-        } catch {}
+        } catch (_e) {}
         return null;
       }
 
@@ -6764,7 +6811,7 @@
             let text;
             try {
               text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
-            } catch {
+            } catch (_e) {
               text = new TextDecoder('euc-kr').decode(buf);
             }
             let entries = [];
@@ -6786,7 +6833,7 @@
               const res = await adminUpsertServerDict({ entries });
               if (res.ok) showToast(`파일에서 ${res.changed}개 상품을 오프라인 사전에 반영했습니다.`);
             }
-          } catch {
+          } catch (_e) {
             showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
           }
           e.target.value = '';
@@ -7046,7 +7093,7 @@
 
         const CLOCK_24H_KEY = 'dj1_clock_24h_v1';
         let use24h = false;
-        try { use24h = localStorage.getItem(CLOCK_24H_KEY) === '1'; } catch {}
+        try { use24h = localStorage.getItem(CLOCK_24H_KEY) === '1'; } catch (_e) {}
         let lastKey = '';
 
         const renderClock = (force = false) => {
@@ -7074,7 +7121,7 @@
 
         btn.addEventListener('click', () => {
           use24h = !use24h;
-          try { localStorage.setItem(CLOCK_24H_KEY, use24h ? '1' : '0'); } catch {}
+          try { localStorage.setItem(CLOCK_24H_KEY, use24h ? '1' : '0'); } catch (_e) {}
           renderClock(true);
           showToast(use24h ? '시계: 24시간 표시로 변경' : '시계: 오전/오후 12시간 표시로 변경');
         });
@@ -7089,16 +7136,23 @@
       /* =========================================================================
        * 15. Initial Boot
        * ========================================================================= */
-      syncSettingsToUI();
-      initLiveClock();
-      initProductDictionaryAndScanner();
-      renderRecentChips();
-      els.singleCode.value = '182-RCRT1-1-111';
-      els.singleText.value = '대전1 A구역 토트';
-      state.singleTextIsSample = true;
-      singleScannerHook.syncValue();
-      renderPreview();
-      initBookmarkPrompt();
+      try {
+        syncSettingsToUI();
+        initLiveClock();
+        initProductDictionaryAndScanner();
+        renderRecentChips();
+        els.singleCode.value = '182-RCRT1-1-111';
+        els.singleText.value = '대전1 A구역 토트';
+        state.singleTextIsSample = true;
+        singleScannerHook.syncValue();
+        renderPreview();
+        initBookmarkPrompt();
+        const jsBanner = document.getElementById('js-blocked-banner');
+        if (jsBanner) jsBanner.style.display = 'none';
+      } catch (bootErr) {
+        const detailEl = document.getElementById('js-boot-error-detail');
+        if (detailEl) detailEl.textContent = '오류 정보: ' + String(bootErr && bootErr.message ? bootErr.message : bootErr);
+      }
     })();
   </script>
 </body>

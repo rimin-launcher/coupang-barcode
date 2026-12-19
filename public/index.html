@@ -3241,6 +3241,9 @@
       function escapeXml(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
 
       /* =========================================================================
        * 3. Paper Presets & Persistent State (Settings + Recent + Fail Log)
@@ -3293,24 +3296,24 @@
       function loadSettings() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_SETTINGS);
+          if (!raw) return deepClone(DEFAULT_SETTINGS);
           const parsed = JSON.parse(raw);
           return {
             siteTitle: typeof parsed.siteTitle === 'string' && parsed.siteTitle.trim() ? parsed.siteTitle.trim() : DEFAULT_SETTINGS.siteTitle,
-            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules),
+            rules: Array.isArray(parsed.rules) ? parsed.rules : deepClone(DEFAULT_SETTINGS.rules),
             paperPreset: 'auto-printer',
             showProductBadge: !!parsed.showProductBadge,
             useProductDict: parsed.useProductDict !== undefined ? !!parsed.useProductDict : true,
             autoEnterScan: parsed.autoEnterScan !== undefined ? !!parsed.autoEnterScan : true,
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) }
           };
-        } catch {
-          return structuredClone(DEFAULT_SETTINGS);
+        } catch (_e) {
+          return deepClone(DEFAULT_SETTINGS);
         }
       }
 
       function saveSettings() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings)); } catch {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings)); } catch (_e) {}
       }
 
       function loadRecent() {
@@ -3318,7 +3321,7 @@
           const raw = localStorage.getItem(RECENT_KEY);
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr) ? arr.slice(0, 6) : [];
-        } catch { return []; }
+        } catch (_e) { return []; }
       }
 
       function saveRecent(code, text) {
@@ -3326,7 +3329,7 @@
         const clean = state.recent.filter(r => !(r.code === code && r.text === text));
         clean.unshift({ code, text });
         state.recent = clean.slice(0, 6);
-        try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch {}
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch (_e) {}
         renderRecentChips();
       }
 
@@ -3335,11 +3338,11 @@
           const raw = localStorage.getItem(FAIL_LOG_KEY);
           const arr = raw ? JSON.parse(raw) : [];
           return Array.isArray(arr) ? arr : [];
-        } catch { return []; }
+        } catch (_e) { return []; }
       }
 
       function saveFailLogs() {
-        try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch {}
+        try { localStorage.setItem(FAIL_LOG_KEY, JSON.stringify(state.failLogs)); } catch (_e) {}
       }
 
       function loadApiCache() {
@@ -3347,11 +3350,11 @@
           const raw = localStorage.getItem(LOOKUP_CACHE_KEY);
           const obj = raw ? JSON.parse(raw) : {};
           return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
-        } catch { return {}; }
+        } catch (_e) { return {}; }
       }
 
       function saveApiCache() {
-        try { localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(state.apiCache)); } catch {}
+        try { localStorage.setItem(LOOKUP_CACHE_KEY, JSON.stringify(state.apiCache)); } catch (_e) {}
       }
 
       function formatDateStr(ts) {
@@ -4636,7 +4639,7 @@
             return;
           }
           throw new Error('no-clipboard');
-        } catch {
+        } catch (_e) {
           const ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
@@ -4835,7 +4838,7 @@
           const buf = await file.arrayBuffer();
           let text;
           try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
-          catch { text = new TextDecoder('euc-kr').decode(buf); }
+          catch (_e) { text = new TextDecoder('euc-kr').decode(buf); }
           text = text.replace(/^\uFEFF/, '').trim();
           if (!text) { showToast('파일에 내용이 없습니다.', 'error'); return; }
           els.batchInput.value = text;
@@ -4847,7 +4850,7 @@
           }
           renderPreview();
           showToast(`"${file.name}" 불러오기 완료 (${state.items.length}개)`);
-        } catch {
+        } catch (_e) {
           showToast('파일을 읽는 중 오류가 발생했습니다.', 'error');
         }
       }
@@ -5070,7 +5073,7 @@
         onSingleCodeChanged({ immediate: true });
         renderPreview();
       });
-      els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecentChips(); });
+      els.clearRecentBtn.addEventListener('click', () => { state.recent = []; try { localStorage.removeItem(RECENT_KEY); } catch (_e) {} renderRecentChips(); });
 
       // Batch mode
       els.batchSubmodeSeg.addEventListener('click', (e) => {
@@ -5555,7 +5558,7 @@
       });
       els.optShowValue.addEventListener('change', () => { state.settings.style.showValue = els.optShowValue.checked; saveSettings(); renderPreview(); });
       els.optEncoding.addEventListener('change', () => { state.settings.style.encoding = els.optEncoding.value; saveSettings(); renderPreview(); });
-      els.resetStyleBtn.addEventListener('click', () => { state.settings.style = structuredClone(DEFAULT_SETTINGS.style); saveSettings(); syncSettingsToUI(); renderPreview(); showToast('바코드 크기를 기본값으로 초기화했습니다.'); });
+      els.resetStyleBtn.addEventListener('click', () => { state.settings.style = deepClone(DEFAULT_SETTINGS.style); saveSettings(); syncSettingsToUI(); renderPreview(); showToast('바코드 크기를 기본값으로 초기화했습니다.'); });
 
       // Zoom
       function updateZoomBtns() {
@@ -5679,23 +5682,23 @@
           const parsed = JSON.parse(await file.text());
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
           state.settings = {
-            ...structuredClone(DEFAULT_SETTINGS),
+            ...deepClone(DEFAULT_SETTINGS),
             ...parsed,
             paperPreset: 'auto-printer',
             style: { ...DEFAULT_SETTINGS.style, ...(parsed.style || {}) },
-            rules: Array.isArray(parsed.rules) ? parsed.rules : structuredClone(DEFAULT_SETTINGS.rules)
+            rules: Array.isArray(parsed.rules) ? parsed.rules : deepClone(DEFAULT_SETTINGS.rules)
           };
           saveSettings();
           syncSettingsToUI();
           renderPreview();
           showToast('설정을 불러왔습니다.');
-        } catch {
+        } catch (_e) {
           showToast('올바른 설정 JSON 파일이 아닙니다.', 'error');
         }
         e.target.value = '';
       });
       els.resetAllSettingsBtn.addEventListener('click', () => {
-        state.settings = structuredClone(DEFAULT_SETTINGS);
+        state.settings = deepClone(DEFAULT_SETTINGS);
         resetRuleForm();
         saveSettings();
         syncSettingsToUI();
@@ -5737,10 +5740,10 @@
             url.searchParams.delete('from');
             window.history.replaceState(null, '', url.pathname + url.search + url.hash);
           }
-        } catch {}
+        } catch (_e) {}
 
         let savedStatus = '';
-        try { savedStatus = localStorage.getItem(BOOKMARK_STATE_KEY) || ''; } catch {}
+        try { savedStatus = localStorage.getItem(BOOKMARK_STATE_KEY) || ''; } catch (_e) {}
         if (savedStatus === 'saved' || savedStatus === 'dismissed') {
           return;
         }
@@ -5763,7 +5766,7 @@
 
         const closePrompt = (status) => {
           card.classList.add('hidden');
-          try { localStorage.setItem(BOOKMARK_STATE_KEY, status); } catch {}
+          try { localStorage.setItem(BOOKMARK_STATE_KEY, status); } catch (_e) {}
         };
 
         dismissBtn.addEventListener('click', () => {
@@ -5785,7 +5788,7 @@
               showToast('북마크에 저장되었습니다.');
               return;
             }
-          } catch {}
+          } catch (_e) {}
           stepAsk.classList.add('hidden');
           stepGuide.classList.remove('hidden');
         });
@@ -5944,7 +5947,7 @@
             if (code && name) out.push({ code, name });
           });
           return out;
-        } catch {
+        } catch (_e) {
           return [];
         }
       }
@@ -6052,7 +6055,7 @@
               usePhpApi = true;
               return phpRes;
             }
-          } catch {}
+          } catch (_e) {}
         }
         return res;
       }
@@ -6082,7 +6085,7 @@
             }
             renderPreview();
           }
-        } catch {
+        } catch (_e) {
           // Non-fatal in offline environments
         }
       }
@@ -6122,7 +6125,7 @@
           renderProductDictList();
           renderPreview();
           return data;
-        } catch {
+        } catch (_e) {
           showToast('서버와 통신하지 못했습니다.', 'error');
           return { ok: false };
         }
@@ -6160,7 +6163,7 @@
           renderProductDictList();
           renderPreview();
           return data;
-        } catch {
+        } catch (_e) {
           showToast('서버와 통신하지 못했습니다.', 'error');
           return { ok: false };
         }
@@ -6210,7 +6213,7 @@
             backend: data.backend || (usePhpApi ? 'dothome-php' : 'cloudflare'),
             offline: false
           };
-        } catch {
+        } catch (_e) {
           state.apiStatus = {
             checked: true,
             foodApiConfigured: false,
@@ -6288,7 +6291,7 @@
           const qty = String(p.quantity || '').replace(/\s+/g, ' ').trim();
           if (qty && !name.toLowerCase().includes(qty.toLowerCase())) name = `${name} ${qty}`;
           return { name, brand: String(p.brands || '').trim(), source: 'OpenFoodFacts' };
-        } catch {
+        } catch (_e) {
           return null;
         }
       }
@@ -6370,7 +6373,7 @@
           };
           apiLookupMemoryCache.set(queryCode, miss);
           return miss;
-        } catch {
+        } catch (_e) {
           return { found: false, code: queryCode, reason: '조회 서버와 통신하지 못했습니다.' };
         }
       }
@@ -6667,7 +6670,7 @@
           if (Array.isArray(res) && res.length > 0 && res[0].rawValue) {
             return String(res[0].rawValue).trim();
           }
-        } catch {}
+        } catch (_e) {}
         return null;
       }
 
@@ -6883,7 +6886,7 @@
               showToast(data.error || '관리자 로그인에 실패했습니다.', 'error');
               els.adminPasswordInput.select();
             }
-          } catch {
+          } catch (_e) {
             showToast('서버와 통신하지 못했습니다.', 'error');
           } finally {
             els.adminLoginBtn.disabled = false;
@@ -6894,7 +6897,7 @@
         els.adminLogoutBtn.addEventListener('click', async () => {
           try {
             await apiFetch('admin/logout', '', { method: 'POST' });
-          } catch {}
+          } catch (_e) {}
           state.apiStatus.isAdmin = false;
           resetDictForm();
           syncAdminUI();
@@ -6913,7 +6916,7 @@
           els.dictLegacyMigrateBtn.disabled = false;
           els.dictLegacyMigrateBtn.textContent = '공용 사전(서버)으로 한 번에 옮기기';
           if (res.ok) {
-            try { localStorage.removeItem('dj1_product_dict_v1'); } catch {}
+            try { localStorage.removeItem('dj1_product_dict_v1'); } catch (_e) {}
             els.dictLegacyMigrateBox.classList.add('hidden');
             showToast(`이전 버전 상품 ${res.changed}개를 공용 서버 사전으로 옮겼습니다!`);
           }
@@ -7060,7 +7063,7 @@
             let text;
             try {
               text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
-            } catch {
+            } catch (_e) {
               text = new TextDecoder('euc-kr').decode(buf);
             }
             let entries = [];
@@ -7081,7 +7084,7 @@
               const res = await adminUpsertServerDict({ entries });
               if (res.ok) showToast(`파일에서 ${res.changed}개 상품을 공용 사전에 반영했습니다.`);
             }
-          } catch {
+          } catch (_e) {
             showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
           }
           e.target.value = '';
@@ -7327,7 +7330,7 @@
 
         const CLOCK_24H_KEY = 'dj1_clock_24h_v1';
         let use24h = false;
-        try { use24h = localStorage.getItem(CLOCK_24H_KEY) === '1'; } catch {}
+        try { use24h = localStorage.getItem(CLOCK_24H_KEY) === '1'; } catch (_e) {}
         let lastKey = '';
 
         const renderClock = (force = false) => {
@@ -7355,7 +7358,7 @@
 
         btn.addEventListener('click', () => {
           use24h = !use24h;
-          try { localStorage.setItem(CLOCK_24H_KEY, use24h ? '1' : '0'); } catch {}
+          try { localStorage.setItem(CLOCK_24H_KEY, use24h ? '1' : '0'); } catch (_e) {}
           renderClock(true);
           showToast(use24h ? '시계: 24시간 표시로 변경' : '시계: 오전/오후 12시간 표시로 변경');
         });

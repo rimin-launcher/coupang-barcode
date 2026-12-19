@@ -124,16 +124,72 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
       color: var(--success);
       background: var(--success-bg);
       border: 1px solid var(--success-border);
+    }
+
+    #js-blocked-banner {
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 14px 16px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 12px;
+      color: #7f1d1d;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: keep-all;
+      opacity: 0;
+      animation: jsWarnReveal 0.01s linear 0.35s forwards;
+    }
+
+    #js-blocked-banner strong {
+      color: #991b1b;
+    }
+
+    #js-blocked-banner ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    #js-blocked-banner li {
+      margin: 3px 0;
+    }
+
+    @keyframes jsWarnReveal {
+      to { opacity: 1; }
     }""",
         "version-tag-css",
     )
 
-    # 3. Header version tag & dictionary button tooltip
+    html = replace_once(
+        html,
+        "      #bookmark-prompt,\n",
+        "      #bookmark-prompt,\n      #js-blocked-banner,\n",
+        "hide-js-banner-in-print",
+    )
+
+    # 3. Header version tag, JS-blocked warning banner & dictionary button tooltip
     html = replace_once(
         html,
         '        <span class="version-tag">v3.7</span>',
         '        <span class="version-tag offline-tag">v3.7 오프라인</span>',
         "header-version-tag",
+    )
+    html = replace_once(
+        html,
+        '  </header>\n\n  <!-- ================= Main Studio Workspace ================= -->',
+        '  </header>\n\n'
+        '  <div id="js-blocked-banner" role="alert">\n'
+        '    <strong>⚠️ 바코드가 안 뜨고 버튼이 안 눌리나요?</strong>\n'
+        '    <div>현재 <strong>HTML 뷰어 / 파일 미리보기</strong> 등 자바스크립트(JS)가 차단된 화면으로 열려 있습니다.</div>\n'
+        '    <ul>\n'
+        '      <li><strong>안드로이드(갤럭시):</strong> <em>내 파일</em>에서 바로 누르면 <strong>HTML 뷰어</strong>로 열려 버튼이 동작하지 않습니다. 파일을 길게 눌러 <strong>연결 프로그램 → 삼성 인터넷 또는 Chrome</strong>으로 열어주세요.</li>\n'
+        '      <li><strong>PC(윈도우):</strong> ZIP 압축을 <strong>먼저 모두 푼 뒤</strong>, 파일을 우클릭 → <strong>연결 프로그램 → Chrome 또는 Microsoft Edge</strong>로 열어주세요.</li>\n'
+        '      <li><strong>아이폰(iOS):</strong> 기본 <em>파일</em> 앱 미리보기에서는 오프라인 HTML 스크립트 실행이 제한됩니다.</li>\n'
+        '    </ul>\n'
+        '    <div id="js-boot-error-detail" style="margin-top:6px;font-family:var(--font-mono);font-size:11.5px;"></div>\n'
+        '  </div>\n\n'
+        '  <!-- ================= Main Studio Workspace ================= -->',
+        "insert-js-blocked-banner",
     )
     html = replace_once(
         html,
@@ -521,7 +577,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
       function saveOfflineDict(dictObj) {{
         try {{
           localStorage.setItem(OFFLINE_DICT_KEY, JSON.stringify(dictObj || {{}}));
-        }} catch {{}}
+        }} catch (_e) {{}}
       }}
 
       function loadOfflineDict() {{
@@ -536,7 +592,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {{
             return parsed;
           }}
-        }} catch {{}}
+        }} catch (_e) {{}}
         return cloneEmbeddedOfflineDict();
       }}""",
         "offline-dict-constants",
@@ -837,7 +893,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
             if (code && name) out.push({ code, name });
           });
           return out;
-        } catch {
+        } catch (_e) {
           return [];
         }
       }
@@ -945,7 +1001,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
               usePhpApi = true;
               return phpRes;
             }
-          } catch {}
+          } catch (_e) {}
         }
         return res;
       }
@@ -975,7 +1031,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
             }
             renderPreview();
           }
-        } catch {
+        } catch (_e) {
           // Non-fatal in offline environments
         }
       }
@@ -1015,7 +1071,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           renderProductDictList();
           renderPreview();
           return data;
-        } catch {
+        } catch (_e) {
           showToast('서버와 통신하지 못했습니다.', 'error');
           return { ok: false };
         }
@@ -1053,7 +1109,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           renderProductDictList();
           renderPreview();
           return data;
-        } catch {
+        } catch (_e) {
           showToast('서버와 통신하지 못했습니다.', 'error');
           return { ok: false };
         }
@@ -1103,7 +1159,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
             backend: data.backend || (usePhpApi ? 'dothome-php' : 'cloudflare'),
             offline: false
           };
-        } catch {
+        } catch (_e) {
           state.apiStatus = {
             checked: true,
             foodApiConfigured: false,
@@ -1181,7 +1237,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           const qty = String(p.quantity || '').replace(/\\s+/g, ' ').trim();
           if (qty && !name.toLowerCase().includes(qty.toLowerCase())) name = `${name} ${qty}`;
           return { name, brand: String(p.brands || '').trim(), source: 'OpenFoodFacts' };
-        } catch {
+        } catch (_e) {
           return null;
         }
       }
@@ -1263,7 +1319,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           };
           apiLookupMemoryCache.set(queryCode, miss);
           return miss;
-        } catch {
+        } catch (_e) {
           return { found: false, code: queryCode, reason: '조회 서버와 통신하지 못했습니다.' };
         }
       }"""
@@ -1598,7 +1654,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
               showToast(data.error || '관리자 로그인에 실패했습니다.', 'error');
               els.adminPasswordInput.select();
             }
-          } catch {
+          } catch (_e) {
             showToast('서버와 통신하지 못했습니다.', 'error');
           } finally {
             els.adminLoginBtn.disabled = false;
@@ -1609,7 +1665,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
         els.adminLogoutBtn.addEventListener('click', async () => {
           try {
             await apiFetch('admin/logout', '', { method: 'POST' });
-          } catch {}
+          } catch (_e) {}
           state.apiStatus.isAdmin = false;
           resetDictForm();
           syncAdminUI();
@@ -1628,7 +1684,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
           els.dictLegacyMigrateBtn.disabled = false;
           els.dictLegacyMigrateBtn.textContent = '공용 사전(서버)으로 한 번에 옮기기';
           if (res.ok) {
-            try { localStorage.removeItem('dj1_product_dict_v1'); } catch {}
+            try { localStorage.removeItem('dj1_product_dict_v1'); } catch (_e) {}
             els.dictLegacyMigrateBox.classList.add('hidden');
             showToast(`이전 버전 상품 ${res.changed}개를 공용 서버 사전으로 옮겼습니다!`);
           }
@@ -1775,7 +1831,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
             let text;
             try {
               text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
-            } catch {
+            } catch (_e) {
               text = new TextDecoder('euc-kr').decode(buf);
             }
             let entries = [];
@@ -1796,7 +1852,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
               const res = await adminUpsertServerDict({ entries });
               if (res.ok) showToast(`파일에서 ${res.changed}개 상품을 공용 사전에 반영했습니다.`);
             }
-          } catch {
+          } catch (_e) {
             showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
           }
           e.target.value = '';
@@ -1934,7 +1990,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
             let text;
             try {{
               text = new TextDecoder('utf-8', {{ fatal: true }}).decode(buf);
-            }} catch {{
+            }} catch (_e) {{
               text = new TextDecoder('euc-kr').decode(buf);
             }}
             let entries = [];
@@ -1956,7 +2012,7 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
               const res = await adminUpsertServerDict({{ entries }});
               if (res.ok) showToast(`파일에서 ${{res.changed}}개 상품을 오프라인 사전에 반영했습니다.`);
             }}
-          }} catch {{
+          }} catch (_e) {{
             showToast('상품 사전 파일을 읽지 못했습니다.', 'error');
           }}
           e.target.value = '';
@@ -2060,9 +2116,56 @@ def build_offline_html(src: str, items: dict[str, dict]) -> str:
         "photo-lookup-and-save-handlers",
     )
 
+    # 21. Hide #js-blocked-banner once boot succeeds, and report any boot error if one ever occurs
+    html = replace_once(
+        html,
+        """      /* =========================================================================
+       * 15. Initial Boot
+       * ========================================================================= */
+      syncSettingsToUI();
+      initLiveClock();
+      initProductDictionaryAndScanner();
+      renderRecentChips();
+      els.singleCode.value = '182-RCRT1-1-111';
+      els.singleText.value = '대전1 A구역 토트';
+      state.singleTextIsSample = true;
+      singleScannerHook.syncValue();
+      renderPreview();
+      initBookmarkPrompt();
+    })();""",
+        """      /* =========================================================================
+       * 15. Initial Boot
+       * ========================================================================= */
+      try {
+        syncSettingsToUI();
+        initLiveClock();
+        initProductDictionaryAndScanner();
+        renderRecentChips();
+        els.singleCode.value = '182-RCRT1-1-111';
+        els.singleText.value = '대전1 A구역 토트';
+        state.singleTextIsSample = true;
+        singleScannerHook.syncValue();
+        renderPreview();
+        initBookmarkPrompt();
+        const jsBanner = document.getElementById('js-blocked-banner');
+        if (jsBanner) jsBanner.style.display = 'none';
+      } catch (bootErr) {
+        const detailEl = document.getElementById('js-boot-error-detail');
+        if (detailEl) detailEl.textContent = '오류 정보: ' + String(bootErr && bootErr.message ? bootErr.message : bootErr);
+      }
+    })();""",
+        "boot-hide-js-banner",
+    )
+
     # ---- Strict static audit on generated offline HTML ----
     if re.search(r"\bfetch\s*\(", html):
         raise RuntimeError("Audit failed: found fetch() call in offline HTML!")
+
+    if "structuredClone" in html:
+        raise RuntimeError("Audit failed: found structuredClone in offline HTML (breaks Chrome/Edge < 98)!")
+
+    if re.search(r"\bcatch\s*\{", html):
+        raise RuntimeError("Audit failed: found optional catch binding in offline HTML!")
 
     urls = re.findall(r"https?://[^\s'\"<>)]+", html)
     bad_urls = [u for u in urls if u != "http://www.w3.org/2000/svg"]
